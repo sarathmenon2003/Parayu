@@ -565,10 +565,25 @@ CATALOG: list[dict[str, Any]] = [
 ]
 
 USUAL_ORDER: list[dict[str, Any]] = [
-    {"item_id": "milk_toned_1l", "name": "Amul Taaza Toned Milk (1L)", "quantity": 2, "unit_price_inr": 56},
-    {"item_id": "eggs_12", "name": "Farm Fresh White Eggs (1 dozen)", "quantity": 1, "unit_price_inr": 96},
-    {"item_id": "bananas_pack", "name": "Fresh Robusta Bananas (1 pack of 6)", "quantity": 1, "unit_price_inr": 45},
+    {"item_id": "milk_toned_1l", "name": "Amul Taaza Toned Milk (1 litre)", "quantity": 2, "unit_price_inr": 56},
+    {"item_id": "eggs_12", "name": "Farm Fresh White Eggs (12 pieces)", "quantity": 1, "unit_price_inr": 96},
+    {"item_id": "bananas_pack", "name": "Fresh Robusta Bananas (6 pieces)", "quantity": 1, "unit_price_inr": 45},
 ]
+
+CATALOG_BY_ID: dict[str, dict[str, Any]] = {item["id"]: item for item in CATALOG}
+
+
+def find_item(item_id_or_name: str) -> dict[str, Any] | None:
+    """Resolve an exact catalog ID or best-matching item name."""
+    key = item_id_or_name.strip()
+    if key in CATALOG_BY_ID:
+        return CATALOG_BY_ID[key]
+    low = key.lower()
+    for item in CATALOG:
+        if item["id"].lower() == low or item["name"].lower() == low:
+            return item
+    matches = _find_matching_items(low)
+    return matches[0] if matches else None
 
 
 def _find_matching_items(query: str) -> list[dict[str, Any]]:
@@ -657,6 +672,7 @@ async def list_available_items(category: str = "") -> str:
             "category": cat or "all",
             "items": [
                 {
+                    "id": item["id"],
                     "name": item["name"],
                     "unit": item["unit"],
                     "price_inr": item["price_inr"],
@@ -690,6 +706,7 @@ async def search_groceries(query: str) -> str:
 
     results = [
         {
+            "id": item["id"],
             "name": item["name"],
             "unit": item["unit"],
             "price_inr": item["price_inr"],

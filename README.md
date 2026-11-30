@@ -45,25 +45,30 @@ A voice-first multilingual grocery ordering agent built with **LiveKit Agents** 
    SARVAM_API_KEY=your_sarvam_api_key
    ```
 
-## Running the Agent
+## Running the App
 
-### Local Voice Test (Mic & Speakers in Terminal)
-```bash
-python agent.py console
-```
-
-### LiveKit Cloud Worker
-```bash
-python agent.py dev
-```
-
-### One-Command Docker Setup
+### One-Command Docker Setup (Web UI + LiveKit Voice Worker)
 ```bash
 docker compose up --build
 ```
+Then open **http://localhost:3000** in your browser and tap **Start Talking**.
+
+- Starts cleanly **without a `.env` file or any secret keys** (displays a clear `"LiveKit / Sarvam API keys not set"` notice on the main screen).
+- When `.env` is configured (copied from `.env.example`), `start.py` automatically starts both the web UI on port `3000` and `agent.py start` so the browser connects directly over LiveKit WebRTC (`saaras:v4` STT + `sarvam-105b-conversations` LLM + `bulbul:v3` TTS) and updates the order slip in real time via the LiveKit data channel.
+
+### Local Python Setup
+- **Web UI + LiveKit Voice Agent together:**
+  ```bash
+  python start.py
+  ```
+- **Terminal-only voice test (mic & speakers):**
+  ```bash
+  python agent.py console
+  ```
 
 ## Project Structure
 
-- `agent.py` — LiveKit `AgentServer`, `AgentSession`, Sarvam STT (`saaras:v4`) / LLM (`sarvam-105b-conversations`) / TTS (`bulbul:v3`) pipeline, dynamic language switching, barge-in interruption, and supermarket-accurate conversation instructions.
-- `mock_store.py` — In-memory supermarket catalog (with bread, milk, egg, rice, and oil variants), saved user profile/usual order, and `@llm.function_tool` functions (`get_usual_order`, `list_available_items`, `search_groceries`, `compare_options`, `place_mock_order`).
-- `Dockerfile` & `docker-compose.yml` — One-command containerized deployment.
+- `agent.py` — LiveKit `AgentServer`, `AgentSession`, Sarvam STT/LLM/TTS pipeline, dynamic language switching, barge-in interruption, and real-time cart/transcript sync over the LiveKit data channel.
+- `mock_store.py` — In-memory 38-item supermarket catalog (bread, milk, egg, rice, and oil variants), saved user profile/usual order, and simulated `mock_orders.json` logging.
+- `server.py` & `static/index.html` — Lightweight `aiohttp` server on port `3000`, LiveKit token minter (`/api/token`), and elderly-friendly Pnsara-inspired LiveKit WebRTC interface.
+- `start.py`, `Dockerfile`, & `docker-compose.yml` — One-command startup on port `3000` with zero-key fallback.
