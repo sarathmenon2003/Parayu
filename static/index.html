@@ -677,10 +677,12 @@
   <script>
     let allCatalog = [];
     let cart = {};
+    let history = [];
     let userProfile = null;
     let selectedLang = "en-IN";
     let recognition = null;
     let isListening = false;
+    let currentAudio = null;
     let recentlyAddedIds = new Set();
 
     const LANG_MESSAGES = {
@@ -700,9 +702,14 @@
       btn.classList.add("active");
     }
 
-    function speakText(text) {
+    function speakText(text, audioBase64 = null) {
+      stopSpeaking();
+      if (audioBase64) {
+        currentAudio = new Audio("data:audio/wav;base64," + audioBase64);
+        currentAudio.play().catch(() => {});
+        return;
+      }
       if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = selectedLang;
       utter.rate = 0.95;
@@ -710,6 +717,11 @@
     }
 
     function stopSpeaking() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       if (recognition && isListening) recognition.stop();
     }
@@ -792,13 +804,28 @@
       if (!text) return;
       input.value = "";
       document.getElementById("confirmedCard").style.display = "none";
+      document.getElementById("replyText").textContent = "Thinking…";
+
+      const cartSummary = Object.values(cart).map(e => ({
+        id: e.item.id,
+        name: e.item.name,
+        qty: e.qty
+      }));
 
       const res = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text })
+        body: JSON.stringify({
+          text,
+          language: selectedLang,
+          history: history.slice(-6),
+          cart: cartSummary
+        })
       });
       const data = await res.json();
+
+      history.push({ role: "user", content: text });
+      if (data.reply) history.push({ role: "assistant", content: data.reply });
 
       recentlyAddedIds.clear();
 
@@ -833,7 +860,7 @@
       }
 
       document.getElementById("replyText").textContent = data.reply;
-      speakText(data.reply);
+      speakText(data.reply, data.audio_base64 || null);
     }
 
     function changeQty(itemId, delta) {

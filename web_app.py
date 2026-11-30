@@ -14,12 +14,25 @@ import re
 from pathlib import Path
 from typing import Any
 
+import aiohttp
 from aiohttp import web
 from dotenv import load_dotenv
 
 import mock_store
 
 load_dotenv()
+
+SARVAM_LLM_URL = "https://api.sarvam.ai/v1/chat/completions"
+SARVAM_TTS_URL = "https://api.sarvam.ai/text-to-speech"
+
+LANGUAGE_NAMES: dict[str, str] = {
+    "en-IN": "English",
+    "hi-IN": "Hindi",
+    "ml-IN": "Malayalam",
+    "ta-IN": "Tamil",
+    "te-IN": "Telugu",
+    "kn-IN": "Kannada",
+}
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -196,19 +209,186 @@ def _extract_quantity_for_match(text_low: str, keyword: str) -> int:
     return WORD_NUMBERS.get(token, 1)
 
 
+CATALOG_BY_ID: dict[str, dict[str, Any]] = {item["id"]: item for item in mock_store.CATALOG}
+
+
+def _compact_catalog_prompt() -> str:
+    lines = [
+        f"- id={item['id']} | {item['name']} ({item['unit']}) | Rs.{item['price_inr']} | {item['category']}"
+        for item in mock_store.CATALOG
+    ]
+    return "\n".join(lines)
+
+
+async def _call_sarvam_tts(text: str, language_code: str, api_key: str) -> str | None:
+    """Synthesize speech with Sarvam Bulbul v3 and return base64 WAV audio, or None on failure."""
+    clean_text = text.strip()[:480]
+    if not clean_text:
+        return None
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as session:
+            async with session.post(
+                SARVAM_TTS_URL,
+                headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
+                json={
+                    "text": clean_text,
+                    "target_language_code": language_code if language_code in LANGUAGE_NAMES else "en-IN",
+                    "model": "bulbul:v3",
+                    "speaker": "shubh",
+                },
+            ) as resp:
+                if resp.status != 200:
+                    return None
+                data = await resp.json()
+                audios = data.get("audios") or []
+                return audios[0] if audios else None
+    except Exception:
+        return None
+
+
+async def _call_sarvam_assistant(
+    text: str,
+    language_code: str,
+    history: list[dict[str, str]],
+    cart_items: list[dict[str, Any]],
+    api_key: str,
+) -> dict[str, Any] | None:
+    """Call Sarvam sarvam-105b-conversations to reply warmly and emit real-time cart actions."""
+    lang_name = LANGUAGE_NAMES.get(language_code, "English")
+    cart_desc = (
+        ", ".join(f"{c.get('qty', 1)} x {c.get('name', c.get('id'))}" for c in cart_items)
+        if cart_items
+        else "empty"
+    )
+
+    system_prompt = f"""You are Parayu, a warm, patient voice grocery helper for elderly users in India.
+Preferred language: {lang_name} ({language_code}).
+CRITICAL LANGUAGE RULE: Write your "reply" STRICTLY in {lang_name}, including ALL numbers, quantities, and prices in {lang_name}. Never mix languages.
+Keep "reply" short (1-2 simple sentences), warm, and easy to hear aloud (no markdown, bullets, or emojis).
+
+Available in-stock store catalog (ONLY suggest or add items from this list):
+{_compact_catalog_prompt()}
+
+Saved usual weekly order (total Rs. 253, Cash on Delivery, 12 mins):
+- 2 x Amul Taaza Toned Milk (milk_toned_1l)
+- 1 x Farm Fresh White Eggs (eggs_12)
+- 1 x Fresh Robusta Bananas (bananas_pack)
+
+User's current basket: {cart_desc}
+
+Rules:
+- If the user asks for groceries/vegetables/fruits/dairy/staples/OTC items in the catalog, put them in "add" with their exact catalog "id" and integer "qty".
+- If the user asks for "my usual" / weekly order, set "add_usual": true.
+- If the user asks to remove an item, put its exact catalog "id" in "remove".
+- If the user asks to clear/empty the basket, set "clear_cart": true.
+- If the user explicitly confirms placing the order (e.g. "yes confirm", "place my order"), set "confirm_order": true.
+- If the user asks for prescription medicines (antibiotics, BP/diabetes prescription tablets, sleeping pills, insulin), do NOT add them; politely explain prescription medicines are not sold directly, suggest checking with a doctor/pharmacy, and mention OTC Paracetamol or Electral ORS if helpful.
+- NEVER invent or suggest items that are not in the catalog above.
+
+Respond with ONLY valid JSON in this exact shape:
+{{"reply": "...", "add": [{{"id": "item_id", "qty": 1}}], "remove": [], "add_usual": false, "clear_cart": false, "confirm_order": false}}"""
+
+    messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+    for turn in history[-6:]:
+        role = turn.get("role")
+        content = str(turn.get("content", "")).strip()
+        if role in ("user", "assistant") and content:
+            messages.append({"role": role, "content": content})
+    messages.append({"role": "user", "content": text})
+
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as session:
+            async with session.post(
+                SARVAM_LLM_URL,
+                headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
+                json={
+                    "model": "sarvam-105b-conversations",
+                    "messages": messages,
+                    "temperature": 0.2,
+                },
+            ) as resp:
+                if resp.status != 200:
+                    return None
+                raw = await resp.json()
+                content = raw["choices"][0]["message"]["content"].strip()
+    except Exception:
+        return None
+
+    # Extract JSON object from model output
+    match = re.search(r"\{.*\}", content, re.DOTALL)
+    if not match:
+        return {"reply": content, "action": None}
+    try:
+        parsed = json.loads(match.group(0))
+    except json.JSONDecodeError:
+        return {"reply": content, "action": None}
+
+    reply = str(parsed.get("reply") or "Okay, updated your list.").strip()
+    add_list = parsed.get("add") or []
+    remove_list = parsed.get("remove") or []
+    add_usual = bool(parsed.get("add_usual"))
+    clear_cart = bool(parsed.get("clear_cart"))
+    confirm_order = bool(parsed.get("confirm_order"))
+
+    resolved_adds: list[dict[str, Any]] = []
+    for entry in add_list:
+        if isinstance(entry, dict):
+            item = CATALOG_BY_ID.get(str(entry.get("id", "")))
+            if item:
+                qty = max(1, min(20, int(entry.get("qty", 1) or 1)))
+                resolved_adds.append({"item": item, "qty": qty})
+
+    resolved_removes = [str(i) for i in remove_list if str(i) in CATALOG_BY_ID]
+
+    result: dict[str, Any] = {
+        "reply": reply,
+        "action": None,
+        "powered_by": "sarvam",
+    }
+    if clear_cart:
+        result["action"] = "clear_cart"
+    elif confirm_order:
+        result["action"] = "confirm_order"
+    elif add_usual:
+        result["action"] = "add_usual"
+        result["usual"] = mock_store.USUAL_ORDER
+    elif resolved_removes:
+        result["action"] = "remove_items"
+        result["item_ids"] = resolved_removes
+    elif resolved_adds:
+        result["action"] = "add_items"
+        result["items"] = resolved_adds
+
+    audio_b64 = await _call_sarvam_tts(reply, language_code, api_key)
+    if audio_b64:
+        result["audio_base64"] = audio_b64
+
+    return result
+
+
 async def handle_assistant(request: web.Request) -> web.Response:
-    """Process a voice or text utterance into real-time cart actions without needing API keys."""
+    """Process a voice or text utterance using Sarvam AI when configured, or local Demo Mode otherwise."""
     try:
         payload = await request.json()
     except Exception:
         return web.json_response({"error": "Invalid JSON body"}, status=400)
 
     text = str(payload.get("text", "")).strip()
+    language = str(payload.get("language", "en-IN")).strip() or "en-IN"
+    history = payload.get("history") if isinstance(payload.get("history"), list) else []
+    cart_items = payload.get("cart") if isinstance(payload.get("cart"), list) else []
     low = text.lower()
     if not text:
         return web.json_response(
-            {"reply": "Tap the green button and tell me what you would like to order.", "action": None}
+            {"reply": "Tap Speak and tell me what you would like to order.", "action": None}
         )
+
+    # Use live Sarvam AI (sarvam-105b-conversations + bulbul:v3 TTS) whenever SARVAM_API_KEY is set
+    sarvam_key = os.environ.get("SARVAM_API_KEY", "").strip()
+    if sarvam_key:
+        sarvam_result = await _call_sarvam_assistant(text, language, history, cart_items, sarvam_key)
+        if sarvam_result is not None:
+            return web.json_response(sarvam_result)
 
     if _is_prescription_query(low):
         return web.json_response(
