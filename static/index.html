@@ -222,6 +222,47 @@
     .state-dot.listening { background: var(--green); }
     .state-dot.speaking { background: var(--terra); }
     .state-dot.thinking { background: #C48A2C; }
+    .state-dot.paused { background: #6A635A; }
+
+    .call-controls {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .call-controls.visible {
+      display: flex;
+    }
+
+    .pause-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: calc(15px * var(--scale));
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pause-btn:hover {
+      border-color: var(--ink);
+      background: var(--bg);
+    }
+
+    .pause-btn.paused {
+      background: var(--green-tint);
+      border-color: var(--green);
+      color: var(--green);
+    }
 
     .captions {
       width: 100%;
@@ -531,6 +572,16 @@
           <span id="stateText">Ready</span>
         </div>
 
+        <div id="callControls" class="call-controls">
+          <button id="pauseBtn" class="pause-btn" onclick="togglePause()">
+            <svg id="pauseIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <span id="pauseLabel">Pause Call</span>
+          </button>
+        </div>
+
         <div id="keyNotice" class="key-notice"></div>
 
         <div class="captions">
@@ -576,9 +627,12 @@
   <script>
     const MIC_SVG = `<rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><line x1="12" y1="19" x2="12" y2="22"></line>`;
     const END_SVG = `<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>`;
+    const PAUSE_SVG = `<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>`;
+    const RESUME_SVG = `<polygon points="6 4 20 12 6 20 6 4"></polygon>`;
 
     let room = null;
     let isConnected = false;
+    let isPaused = false;
     let userProfile = null;
     const decoder = new TextDecoder();
     const encoder = new TextEncoder();
@@ -645,6 +699,7 @@
           if (track.kind === Track.Kind.Audio) {
             const el = track.attach();
             el.autoplay = true;
+            el.muted = isPaused;
             document.getElementById("audioContainer").appendChild(el);
           }
         });
@@ -672,15 +727,50 @@
         await room.localParticipant.setMicrophoneEnabled(true);
 
         isConnected = true;
+        isPaused = false;
         document.getElementById("talkBtn").classList.add("connected");
         document.getElementById("talkIcon").innerHTML = END_SVG;
         document.getElementById("talkLabel").textContent = "End Call";
+        document.getElementById("callControls").classList.add("visible");
+        updatePauseButton();
         setAgentState("Connected — Listening", "listening");
         document.getElementById("agentCaption").textContent = "Connected to Parayu. Waiting for greeting…";
       } catch (err) {
         notice.textContent = "Could not connect to LiveKit: " + (err.message || err);
         notice.style.display = "block";
         await disconnectRoom();
+      }
+    }
+
+    async function togglePause() {
+      if (!room || !isConnected) return;
+      isPaused = !isPaused;
+      try {
+        await room.localParticipant.setMicrophoneEnabled(!isPaused);
+      } catch (_) {}
+      document.querySelectorAll("#audioContainer audio").forEach(el => {
+        el.muted = isPaused;
+      });
+      updatePauseButton();
+      if (isPaused) {
+        setAgentState("Paused — Order Saved", "paused");
+      } else {
+        setAgentState("Listening", "listening");
+      }
+    }
+
+    function updatePauseButton() {
+      const btn = document.getElementById("pauseBtn");
+      const icon = document.getElementById("pauseIcon");
+      const label = document.getElementById("pauseLabel");
+      if (isPaused) {
+        btn.classList.add("paused");
+        icon.innerHTML = RESUME_SVG;
+        label.textContent = "Resume Call";
+      } else {
+        btn.classList.remove("paused");
+        icon.innerHTML = PAUSE_SVG;
+        label.textContent = "Pause Call";
       }
     }
 
@@ -694,15 +784,19 @@
 
     function resetCallUi() {
       isConnected = false;
+      isPaused = false;
       document.getElementById("audioContainer").innerHTML = "";
       document.getElementById("talkBtn").classList.remove("connected");
       document.getElementById("talkIcon").innerHTML = MIC_SVG;
       document.getElementById("talkLabel").textContent = "Start Talking";
+      document.getElementById("callControls").classList.remove("visible");
+      updatePauseButton();
       setAgentState("Ready");
     }
 
     function handleUiEvent(ev) {
       if (ev.type === "state") {
+        if (isPaused) return;
         const s = (ev.state || "").toLowerCase();
         if (s.includes("speak")) setAgentState("Speaking", "speaking");
         else if (s.includes("think")) setAgentState("Thinking…", "thinking");
