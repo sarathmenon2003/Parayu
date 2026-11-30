@@ -1,11 +1,8 @@
 services:
-  parayu:
+  parayu-agent:
     build: .
-    container_name: parayu
-    ports:
-      - "3000:3000"
+    container_name: parayu-agent
     environment:
-      PORT: "3000"
       LIVEKIT_URL: "${LIVEKIT_URL:-}"
       LIVEKIT_API_KEY: "${LIVEKIT_API_KEY:-}"
       LIVEKIT_API_SECRET: "${LIVEKIT_API_SECRET:-}"
