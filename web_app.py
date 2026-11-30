@@ -167,8 +167,37 @@ async def handle_place_order(request: web.Request) -> web.Response:
     return web.json_response(json.loads(raw))
 
 
+WORD_NUMBERS: dict[str, int] = {
+    "one": 1,
+    "a": 1,
+    "an": 1,
+    "ek": 1,
+    "two": 2,
+    "do": 2,
+    "three": 3,
+    "teen": 3,
+    "four": 4,
+    "char": 4,
+    "five": 5,
+    "paanch": 5,
+    "six": 6,
+}
+
+
+def _extract_quantity_for_match(text_low: str, keyword: str) -> int:
+    """Look just before a matched item keyword for a spoken quantity (e.g. '2 onions', 'two milk')."""
+    pattern = rf"(\b\d+\b|\b(?:{'|'.join(WORD_NUMBERS.keys())})\b)\s*(?:kg|kilo|kilos|litre|litres|liter|liters|l|pack|packs|packet|packets|dozen|loaf|bottle|strip|of)?\s*{re.escape(keyword)}"
+    m = re.search(pattern, text_low)
+    if not m:
+        return 1
+    token = m.group(1)
+    if token.isdigit():
+        return max(1, min(20, int(token)))
+    return WORD_NUMBERS.get(token, 1)
+
+
 async def handle_assistant(request: web.Request) -> web.Response:
-    """Process a voice or text utterance against the mock store without needing API keys."""
+    """Process a voice or text utterance into real-time cart actions without needing API keys."""
     try:
         payload = await request.json()
     except Exception:
@@ -178,20 +207,34 @@ async def handle_assistant(request: web.Request) -> web.Response:
     low = text.lower()
     if not text:
         return web.json_response(
-            {"reply": "Please tell me what groceries you would like today.", "action": None}
+            {"reply": "Tap the green button and tell me what you would like to order.", "action": None}
         )
 
     if _is_prescription_query(low):
-        otc = [i for i in mock_store.CATALOG if i["category"] == "otc_wellness"]
         return web.json_response(
             {
                 "reply": (
                     "We do not sell prescription medicines directly. Please check with your doctor "
-                    "or local pharmacy. If you need over-the-counter wellness items, we have "
-                    "Paracetamol for 34 rupees and Electral ORS for 110 rupees."
+                    "or local pharmacy. If you need over-the-counter items, you can ask for "
+                    "Paracetamol (34 rupees) or Electral ORS (110 rupees)."
                 ),
-                "action": "show_items",
-                "items": otc,
+                "action": None,
+            }
+        )
+
+    if any(phrase in low for phrase in ("clear list", "clear cart", "clear basket", "start over", "remove all", "empty")):
+        return web.json_response(
+            {
+                "reply": "I have cleared your list. Tell me what you would like to add.",
+                "action": "clear_cart",
+            }
+        )
+
+    if any(phrase in low for phrase in ("confirm order", "place order", "place my order", "yes confirm", "confirm it")):
+        return web.json_response(
+            {
+                "reply": "Opening your order confirmation now.",
+                "action": "confirm_order",
             }
         )
 
@@ -200,30 +243,49 @@ async def handle_assistant(request: web.Request) -> web.Response:
         return web.json_response(
             {
                 "reply": (
-                    f"I have added your usual order: 2 litres of Amul Milk, 1 dozen eggs, and "
-                    f"1 pack of bananas. The total is {usual_raw['total_inr']} rupees with Cash on "
-                    f"Delivery in 12 minutes. Tap Review Order whenever you are ready."
+                    f"Added your usual order to the list: 2 litres of Milk, 1 dozen Eggs, and "
+                    f"1 pack of Bananas. Total is {usual_raw['total_inr']} rupees with Cash on Delivery."
                 ),
                 "action": "add_usual",
                 "usual": mock_store.USUAL_ORDER,
             }
         )
 
-    # Try matching items mentioned in the utterance
-    matched_items: list[dict[str, Any]] = []
+    # Match all catalog items mentioned in the spoken sentence
+    matched: list[tuple[dict[str, Any], int]] = []
     seen_ids: set[str] = set()
-    words = re.findall(r"[a-zA-Z]+", low)
     for item in mock_store.CATALOG:
-        aliases = [a.lower() for a in item["aliases"]]
-        name_low = item["name"].lower()
-        if any(a in low for a in aliases) or any(w in name_low for w in words if len(w) >= 3):
-            if item["id"] not in seen_ids:
-                seen_ids.add(item["id"])
-                matched_items.append(item)
+        # Prefer specific aliases (skip broad category aliases like 'vegetable', 'fruit', 'dairy', 'staples')
+        specific_aliases = [
+            a.lower()
+            for a in item["aliases"]
+            if a.lower() not in {"vegetable", "vegetables", "sabzi", "fruit", "fruits", "dairy", "staples", "beverages", "household", "otc", "bakery", "snacks"}
+        ]
+        hit_kw = None
+        for alias in sorted(specific_aliases, key=len, reverse=True):
+            if re.search(rf"\b{re.escape(alias)}\b", low):
+                hit_kw = alias
+                break
+        if hit_kw and item["id"] not in seen_ids:
+            seen_ids.add(item["id"])
+            qty = _extract_quantity_for_match(low, hit_kw)
+            matched.append((item, qty))
 
-    if matched_items:
+    is_remove = any(word in low for word in ("remove ", "delete ", "cancel ", "take off ", "drop "))
+
+    if matched:
+        if is_remove:
+            names = ", ".join(item["name"] for item, _ in matched)
+            return web.json_response(
+                {
+                    "reply": f"Removed {names} from your list.",
+                    "action": "remove_items",
+                    "item_ids": [item["id"] for item, _ in matched],
+                }
+            )
+
         if "compare" in low or "cheaper" in low or "option" in low:
-            first = matched_items[0]
+            first, _ = matched[0]
             opts = first["options"]
             reply = (
                 f"For {first['name']}, {opts[0]['platform']} has {opts[0]['pack']} for "
@@ -231,27 +293,22 @@ async def handle_assistant(request: web.Request) -> web.Response:
                 f"{opts[1]['platform']} has {opts[1]['pack']} for {opts[1]['price_inr']} rupees "
                 f"in {opts[1]['eta_mins']} minutes."
             )
-            return web.json_response(
-                {"reply": reply, "action": "compare", "item": first}
-            )
+            return web.json_response({"reply": reply, "action": None})
 
-        summary = ", ".join(
-            f"{i['name']} ({i['price_inr']} rupees)" for i in matched_items[:4]
-        )
+        added_summary = ", ".join(f"{qty} {item['name']}" for item, qty in matched)
         return web.json_response(
             {
-                "reply": f"I found {summary}. I have highlighted them below—tap Add to put them in your basket.",
-                "action": "show_items",
-                "items": matched_items[:6],
+                "reply": f"Added {added_summary} to your list. Anything else, or tap Confirm Order when ready.",
+                "action": "add_items",
+                "items": [{"item": item, "qty": qty} for item, qty in matched],
             }
         )
 
     return web.json_response(
         {
             "reply": (
-                "I could not find that exact item in our demo store. You can ask for vegetables "
-                "like onions, potatoes, or tomatoes, fruits, milk, eggs, bread, rice, atta, dal, "
-                "or say order my usual."
+                "I did not catch a store item there. Try saying something like: "
+                "Add onions and potatoes, 2 milk and bread, or Order my usual."
             ),
             "action": None,
         }
