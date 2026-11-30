@@ -277,6 +277,7 @@ Saved usual weekly order (total Rs. 253, Cash on Delivery, 12 mins):
 User's current basket: {cart_desc}
 
 Rules:
+- If the user tells you their preferred language (e.g. "English", "Hindi", "Malayalam", "Tamil", "Telugu", "Kannada"), set "set_language" to its BCP-47 code (en-IN, hi-IN, ml-IN, ta-IN, te-IN, kn-IN) and write your "reply" strictly in that newly chosen language, asking what groceries they need today.
 - If the user asks for groceries/vegetables/fruits/dairy/staples/OTC items in the catalog, put them in "add" with their exact catalog "id" and integer "qty".
 - If the user asks for "my usual" / weekly order, set "add_usual": true.
 - If the user asks to remove an item, put its exact catalog "id" in "remove".
@@ -286,7 +287,7 @@ Rules:
 - NEVER invent or suggest items that are not in the catalog above.
 
 Respond with ONLY valid JSON in this exact shape:
-{{"reply": "...", "add": [{{"id": "item_id", "qty": 1}}], "remove": [], "add_usual": false, "clear_cart": false, "confirm_order": false}}"""
+{{"reply": "...", "set_language": null, "add": [{{"id": "item_id", "qty": 1}}], "remove": [], "add_usual": false, "clear_cart": false, "confirm_order": false}}"""
 
     messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
     for turn in history[-6:]:
@@ -324,6 +325,11 @@ Respond with ONLY valid JSON in this exact shape:
         return {"reply": content, "action": None}
 
     reply = str(parsed.get("reply") or "Okay, updated your list.").strip()
+    new_lang = parsed.get("set_language")
+    if isinstance(new_lang, str) and new_lang in LANGUAGE_NAMES:
+        language_code = new_lang
+    else:
+        new_lang = None
     add_list = parsed.get("add") or []
     remove_list = parsed.get("remove") or []
     add_usual = bool(parsed.get("add_usual"))
@@ -343,6 +349,7 @@ Respond with ONLY valid JSON in this exact shape:
     result: dict[str, Any] = {
         "reply": reply,
         "action": None,
+        "set_language": new_lang,
         "powered_by": "sarvam",
     }
     if clear_cart:
@@ -495,10 +502,29 @@ async def handle_assistant(request: web.Request) -> web.Response:
     )
 
 
+async def handle_greet(request: web.Request) -> web.Response:
+    """Return the opening greeting (with Sarvam Bulbul v3 audio when SARVAM_API_KEY is set)."""
+    language = request.query.get("language", "en-IN").strip() or "en-IN"
+    greeting = (
+        "Hello! Welcome to Parayu, your grocery helper. "
+        "Which language would you prefer to speak in—English, Hindi, Malayalam, or another language?"
+    )
+    sarvam_key = os.environ.get("SARVAM_API_KEY", "").strip()
+    audio_b64 = await _call_sarvam_tts(greeting, language, sarvam_key) if sarvam_key else None
+    return web.json_response(
+        {
+            "reply": greeting,
+            "audio_base64": audio_b64,
+            "powered_by": "sarvam" if audio_b64 else "demo",
+        }
+    )
+
+
 def create_app() -> web.Application:
     app = web.Application()
     app.router.add_get("/", handle_index)
     app.router.add_get("/api/status", handle_status)
+    app.router.add_get("/api/greet", handle_greet)
     app.router.add_get("/api/catalog", handle_catalog)
     app.router.add_get("/api/compare", handle_compare)
     app.router.add_get("/api/orders", handle_list_orders)

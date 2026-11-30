@@ -608,25 +608,25 @@
       </div>
 
       <div class="voice-stage">
-        <button id="speakBtn" class="speak-btn" onclick="toggleVoice()">
+        <button id="speakBtn" class="speak-btn" onclick="handleSpeakButton()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="9" y="2" width="6" height="12" rx="3"></rect>
             <path d="M5 10a7 7 0 0 0 14 0"></path>
             <line x1="12" y1="19" x2="12" y2="22"></line>
           </svg>
-          <span id="speakLabel">Speak</span>
+          <span id="speakLabel">Start</span>
         </button>
 
         <div class="voice-actions">
-          <button class="stop-btn" onclick="stopSpeaking()">
+          <button class="stop-btn" onclick="stopAllVoice()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
-            Stop speaking
+            Stop
           </button>
         </div>
 
         <div class="transcript-area">
           <div id="heardLine" class="heard-line" style="display:none;"></div>
-          <p id="replyText" class="reply-text">Tap Speak and say what you would like to order. Items will appear in your list right away.</p>
+          <p id="replyText" class="reply-text">Tap Start to begin — Parayu will greet you first and listen as you speak.</p>
         </div>
 
         <form class="type-form" onsubmit="event.preventDefault(); sendUtterance();">
@@ -682,16 +682,19 @@
     let selectedLang = "en-IN";
     let recognition = null;
     let isListening = false;
+    let isSpeaking = false;
+    let conversationActive = false;
+    let hasGreeted = false;
     let currentAudio = null;
     let recentlyAddedIds = new Set();
 
     const LANG_MESSAGES = {
-      "en-IN": "English selected. Tap Speak and tell me what you need.",
-      "hi-IN": "हिन्दी चुनी गई है। बोलने के लिए बटन दबाएं और बताएं क्या मंगवाना है।",
-      "ml-IN": "മലയാളം തിരഞ്ഞെടുത്തു. ബട്ടൺ അമർത്തി ആവശ്യമുള്ള സാധനങ്ങൾ പറയൂ.",
-      "ta-IN": "தமிழ் தேர்ந்தெடுக்கப்பட்டது. பொத்தானை அழுத்தி வேண்டிய பொருட்களைச் சொல்லுங்கள்.",
-      "te-IN": "తెలుగు ఎంచుకోబడింది. బటన్ నొక్కి మీకు కావలసినవి చెప్పండి.",
-      "kn-IN": "ಕನ್ನಡ ಆಯ್ಕೆಯಾಗಿದೆ. ಬಟನ್ ಒತ್ತಿ ನಿಮಗೆ ಬೇಕಾದ ಸಾಮಾನುಗಳನ್ನು ಹೇಳಿ."
+      "en-IN": "English selected. Tell me what groceries you need today.",
+      "hi-IN": "हिन्दी चुनी गई है। बताएं आज आपको क्या मंगवाना है।",
+      "ml-IN": "മലയാളം തിരഞ്ഞെടുത്തു. ഇന്ന് നിങ്ങൾക്ക് ആവശ്യമുള്ള സാധനങ്ങൾ പറയൂ.",
+      "ta-IN": "தமிழ் தேர்ந்தெடுக்கப்பட்டது. இன்று உங்களுக்கு வேண்டிய பொருட்களைச் சொல்லுங்கள்.",
+      "te-IN": "తెలుగు ఎంచుకోబడింది. ఈరోజు మీకు కావలసిన సరుకులు చెప్పండి.",
+      "kn-IN": "ಕನ್ನಡ ಆಯ್ಕೆಯಾಗಿದೆ. ಇಂದು ನಿಮಗೆ ಬೇಕಾದ ಸಾಮಾನುಗಳನ್ನು ಹೇಳಿ."
     };
 
     function setTextSize(mode, btn) {
@@ -702,53 +705,127 @@
       btn.classList.add("active");
     }
 
-    function speakText(text, audioBase64 = null) {
-      stopSpeaking();
-      if (audioBase64) {
-        currentAudio = new Audio("data:audio/wav;base64," + audioBase64);
-        currentAudio.play().catch(() => {});
-        return;
-      }
-      if (!("speechSynthesis" in window)) return;
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = selectedLang;
-      utter.rate = 0.95;
-      window.speechSynthesis.speak(utter);
-    }
-
-    function stopSpeaking() {
+    function stopAudioOnly() {
+      isSpeaking = false;
       if (currentAudio) {
+        currentAudio.onended = null;
         currentAudio.pause();
         currentAudio.currentTime = 0;
         currentAudio = null;
       }
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      if (recognition && isListening) recognition.stop();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function stopAllVoice() {
+      conversationActive = false;
+      stopAudioOnly();
+      if (recognition && isListening) {
+        try { recognition.abort(); } catch (_) {}
+      }
+      isListening = false;
+      document.getElementById("speakBtn").classList.remove("listening");
+      document.getElementById("speakLabel").textContent = hasGreeted ? "Speak" : "Start";
+    }
+
+    function speakText(text, audioBase64 = null, autoListenAfter = true) {
+      stopAudioOnly();
+      isSpeaking = true;
+      document.getElementById("speakLabel").textContent = "Speaking…";
+
+      const onFinish = () => {
+        isSpeaking = false;
+        if (conversationActive && autoListenAfter) {
+          startListening();
+        } else {
+          document.getElementById("speakLabel").textContent = "Speak";
+        }
+      };
+
+      if (audioBase64) {
+        currentAudio = new Audio("data:audio/wav;base64," + audioBase64);
+        currentAudio.onended = onFinish;
+        currentAudio.onerror = onFinish;
+        currentAudio.play().catch(onFinish);
+        return;
+      }
+
+      if (!("speechSynthesis" in window)) {
+        onFinish();
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = selectedLang;
+      utter.rate = 0.95;
+      utter.onend = onFinish;
+      utter.onerror = onFinish;
+      window.speechSynthesis.speak(utter);
     }
 
     document.getElementById("langSelect").addEventListener("change", (e) => {
       selectedLang = e.target.value;
       const msg = LANG_MESSAGES[selectedLang] || LANG_MESSAGES["en-IN"];
       document.getElementById("replyText").textContent = msg;
-      speakText(msg);
+      speakText(msg, null, false);
     });
 
-    function toggleVoice() {
-      stopSpeaking();
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        document.getElementById("replyText").textContent =
-          "Voice recognition is not supported in this browser. Please type your items below.";
+    async function handleSpeakButton() {
+      // First tap: Parayu greets you aloud first, then starts listening automatically
+      if (!hasGreeted) {
+        hasGreeted = true;
+        conversationActive = true;
+        document.getElementById("replyText").textContent = "Starting Parayu…";
+        document.getElementById("speakLabel").textContent = "Starting…";
+        try {
+          const res = await fetch("/api/greet?language=" + encodeURIComponent(selectedLang));
+          const data = await res.json();
+          document.getElementById("replyText").textContent = data.reply;
+          history.push({ role: "assistant", content: data.reply });
+          speakText(data.reply, data.audio_base64 || null, true);
+        } catch (err) {
+          const fallback = "Hello! Welcome to Parayu. What groceries would you like today?";
+          document.getElementById("replyText").textContent = fallback;
+          speakText(fallback, null, true);
+        }
         return;
       }
+
+      // If Parayu is speaking, tapping the button interrupts and listens immediately
+      if (isSpeaking) {
+        stopAudioOnly();
+        conversationActive = true;
+        startListening();
+        return;
+      }
+
+      // If already listening, stop listening (onend will automatically send whatever was heard)
       if (isListening && recognition) {
         recognition.stop();
         return;
       }
 
+      conversationActive = true;
+      startListening();
+    }
+
+    function startListening() {
+      stopAudioOnly();
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        document.getElementById("replyText").textContent =
+          "Voice microphone is not supported in this browser. Please type your items below.";
+        document.getElementById("speakLabel").textContent = "Speak";
+        return;
+      }
+
+      let latestTranscript = "";
+      let submitted = false;
+
       recognition = new SpeechRec();
       recognition.lang = selectedLang;
       recognition.interimResults = true;
+      recognition.continuous = false;
 
       recognition.onstart = () => {
         isListening = true;
@@ -757,54 +834,74 @@
       };
 
       recognition.onresult = (event) => {
-        let interim = "";
-        let finalText = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const t = event.results[i][0].transcript;
-          if (event.results[i].isFinal) finalText += t;
-          else interim += t;
+        let combined = "";
+        let hasFinal = false;
+        for (let i = 0; i < event.results.length; i++) {
+          combined += event.results[i][0].transcript;
+          if (event.results[i].isFinal) hasFinal = true;
         }
-        const heard = document.getElementById("heardLine");
-        heard.style.display = "block";
-        heard.textContent = "Heard: " + (finalText || interim).trim();
-
-        if (finalText.trim()) {
-          document.getElementById("textInput").value = finalText.trim();
-          sendUtterance();
+        latestTranscript = combined.trim();
+        if (latestTranscript) {
+          const heard = document.getElementById("heardLine");
+          heard.style.display = "block";
+          heard.textContent = "Heard: " + latestTranscript;
+        }
+        if (hasFinal && latestTranscript && !submitted) {
+          submitted = true;
+          try { recognition.stop(); } catch (_) {}
+          sendUtterance(latestTranscript);
         }
       };
 
       recognition.onend = () => {
         isListening = false;
         document.getElementById("speakBtn").classList.remove("listening");
-        document.getElementById("speakLabel").textContent = "Speak";
+        // Crucial: if speech ended before isFinal fired, still send what was heard!
+        if (latestTranscript && !submitted) {
+          submitted = true;
+          sendUtterance(latestTranscript);
+        } else if (!submitted) {
+          document.getElementById("speakLabel").textContent = "Speak";
+        }
       };
 
-      recognition.onerror = () => {
+      recognition.onerror = (event) => {
         isListening = false;
         document.getElementById("speakBtn").classList.remove("listening");
         document.getElementById("speakLabel").textContent = "Speak";
+        if (event.error === "not-allowed") {
+          document.getElementById("replyText").textContent =
+            "Microphone permission was blocked. Please allow microphone access in your browser, or type your items below.";
+        }
       };
 
-      recognition.start();
+      try {
+        recognition.start();
+      } catch (_) {
+        isListening = false;
+        document.getElementById("speakLabel").textContent = "Speak";
+      }
     }
 
     function quickSay(text) {
-      document.getElementById("textInput").value = text;
+      hasGreeted = true;
       const heard = document.getElementById("heardLine");
       heard.style.display = "block";
       heard.textContent = "Heard: " + text;
-      sendUtterance();
+      sendUtterance(text);
     }
 
-    async function sendUtterance() {
-      stopSpeaking();
+    async function sendUtterance(directText = null) {
+      stopAudioOnly();
       const input = document.getElementById("textInput");
-      const text = input.value.trim();
+      const text = (directText !== null ? directText : input.value).trim();
       if (!text) return;
-      input.value = "";
+      if (directText === null) input.value = "";
+      hasGreeted = true;
+
       document.getElementById("confirmedCard").style.display = "none";
       document.getElementById("replyText").textContent = "Thinking…";
+      document.getElementById("speakLabel").textContent = "Thinking…";
 
       const cartSummary = Object.values(cart).map(e => ({
         id: e.item.id,
@@ -812,55 +909,66 @@
         qty: e.qty
       }));
 
-      const res = await fetch("/api/assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text,
-          language: selectedLang,
-          history: history.slice(-6),
-          cart: cartSummary
-        })
-      });
-      const data = await res.json();
+      try {
+        const res = await fetch("/api/assistant", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            language: selectedLang,
+            history: history.slice(-6),
+            cart: cartSummary
+          })
+        });
+        const data = await res.json();
 
-      history.push({ role: "user", content: text });
-      if (data.reply) history.push({ role: "assistant", content: data.reply });
-
-      recentlyAddedIds.clear();
-
-      if (data.action === "add_items" && data.items) {
-        for (const entry of data.items) {
-          const item = entry.item;
-          const prev = cart[item.id]?.qty || 0;
-          cart[item.id] = { item, qty: prev + entry.qty };
-          recentlyAddedIds.add(item.id);
+        if (data.set_language) {
+          selectedLang = data.set_language;
+          document.getElementById("langSelect").value = selectedLang;
         }
-        renderList();
-      } else if (data.action === "add_usual" && data.usual) {
-        for (const u of data.usual) {
-          const item = allCatalog.find(i => i.id === u.item_id);
-          if (item) {
-            cart[item.id] = { item, qty: u.quantity };
+
+        history.push({ role: "user", content: text });
+        if (data.reply) history.push({ role: "assistant", content: data.reply });
+
+        recentlyAddedIds.clear();
+
+        if (data.action === "add_items" && data.items) {
+          for (const entry of data.items) {
+            const item = entry.item;
+            const prev = cart[item.id]?.qty || 0;
+            cart[item.id] = { item, qty: prev + entry.qty };
             recentlyAddedIds.add(item.id);
           }
+          renderList();
+        } else if (data.action === "add_usual" && data.usual) {
+          for (const u of data.usual) {
+            const item = allCatalog.find(i => i.id === u.item_id);
+            if (item) {
+              cart[item.id] = { item, qty: u.quantity };
+              recentlyAddedIds.add(item.id);
+            }
+          }
+          renderList();
+        } else if (data.action === "remove_items" && data.item_ids) {
+          for (const id of data.item_ids) delete cart[id];
+          renderList();
+        } else if (data.action === "clear_cart") {
+          cart = {};
+          renderList();
+        } else if (data.action === "confirm_order") {
+          if (Object.keys(cart).length > 0) {
+            placeOrder();
+            return;
+          }
         }
-        renderList();
-      } else if (data.action === "remove_items" && data.item_ids) {
-        for (const id of data.item_ids) delete cart[id];
-        renderList();
-      } else if (data.action === "clear_cart") {
-        cart = {};
-        renderList();
-      } else if (data.action === "confirm_order") {
-        if (Object.keys(cart).length > 0) {
-          placeOrder();
-          return;
-        }
-      }
 
-      document.getElementById("replyText").textContent = data.reply;
-      speakText(data.reply, data.audio_base64 || null);
+        document.getElementById("replyText").textContent = data.reply;
+        speakText(data.reply, data.audio_base64 || null, conversationActive);
+      } catch (err) {
+        document.getElementById("replyText").textContent =
+          "Sorry, I had trouble reaching the server. Please try again.";
+        document.getElementById("speakLabel").textContent = "Speak";
+      }
     }
 
     function changeQty(itemId, delta) {
