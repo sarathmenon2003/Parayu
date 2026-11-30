@@ -33,7 +33,7 @@ CATALOG: list[dict[str, Any]] = [
         "price_inr": 42,
         "in_stock": True,
         "eta_mins": 12,
-        "aliases": ["onion", "onions", "pyaaz", "pyaz", "kanda", "ulli", "vengayam", "vegetable", "vegetables", "sabzi"],
+        "aliases": ["onion", "onions", "pyaaz", "pyaz", "kanda", "ulli", "vengayam", "ഉള്ളി", "സവാള", "प्याज", "प्याज़", "vegetable", "vegetables", "sabzi"],
         "options": [
             {"platform": "QuickKart Express", "pack": "Fresh Red Onions (1 kg)", "price_inr": 42, "eta_mins": 12},
             {"platform": "BazaarMart Value", "pack": "Nashik Red Onions (2 kg)", "price_inr": 78, "eta_mins": 22},
@@ -47,7 +47,7 @@ CATALOG: list[dict[str, Any]] = [
         "price_inr": 36,
         "in_stock": True,
         "eta_mins": 12,
-        "aliases": ["potato", "potatoes", "aloo", "alu", "batata", "urulaikizhangu", "vegetable", "vegetables", "sabzi"],
+        "aliases": ["potato", "potatoes", "aloo", "alu", "batata", "urulaikizhangu", "ഉരുളക്കിഴങ്ങ്", "आलू", "vegetable", "vegetables", "sabzi"],
         "options": [
             {"platform": "QuickKart Express", "pack": "Fresh Potatoes (1 kg)", "price_inr": 36, "eta_mins": 12},
             {"platform": "BazaarMart Value", "pack": "Farm Potatoes (2 kg)", "price_inr": 66, "eta_mins": 22},
@@ -61,7 +61,7 @@ CATALOG: list[dict[str, Any]] = [
         "price_inr": 48,
         "in_stock": True,
         "eta_mins": 12,
-        "aliases": ["tomato", "tomatoes", "tamatar", "thakkali", "vegetable", "vegetables", "sabzi"],
+        "aliases": ["tomato", "tomatoes", "tamatar", "thakkali", "തക്കാളി", "टमाटर", "vegetable", "vegetables", "sabzi"],
         "options": [
             {"platform": "QuickKart Express", "pack": "Desi Red Tomatoes (1 kg)", "price_inr": 48, "eta_mins": 12},
             {"platform": "BazaarMart Value", "pack": "Hybrid Tomatoes (1 kg)", "price_inr": 42, "eta_mins": 20},
@@ -175,7 +175,7 @@ CATALOG: list[dict[str, Any]] = [
         "price_inr": 56,
         "in_stock": True,
         "eta_mins": 12,
-        "aliases": ["milk", "doodh", "dudh", "paal", "amul", "toned milk", "dairy"],
+        "aliases": ["milk", "doodh", "dudh", "paal", "പാല്", "പാൽ", "दूध", "amul", "toned milk", "dairy"],
         "options": [
             {"platform": "QuickKart Express", "pack": "Amul Taaza Toned Milk (1L)", "price_inr": 56, "eta_mins": 12},
             {"platform": "BazaarMart Value", "pack": "Mother Dairy Toned Milk (2L Value Pack)", "price_inr": 108, "eta_mins": 22},
@@ -189,7 +189,7 @@ CATALOG: list[dict[str, Any]] = [
         "price_inr": 96,
         "in_stock": True,
         "eta_mins": 12,
-        "aliases": ["eggs", "egg", "anda", "ande", "mutta", "dozen eggs"],
+        "aliases": ["eggs", "egg", "anda", "ande", "mutta", "മുട്ട", "अंडा", "अंडे", "dozen eggs"],
         "options": [
             {"platform": "QuickKart Express", "pack": "Farm Fresh White Eggs (12 pcs)", "price_inr": 96, "eta_mins": 12},
             {"platform": "BazaarMart Value", "pack": "Country Brown Eggs (12 pcs)", "price_inr": 115, "eta_mins": 20},
@@ -246,7 +246,7 @@ CATALOG: list[dict[str, Any]] = [
         "price_inr": 50,
         "in_stock": True,
         "eta_mins": 12,
-        "aliases": ["bread", "brown bread", "wheat bread", "pav", "double roti", "bakery"],
+        "aliases": ["bread", "brown bread", "wheat bread", "pav", "double roti", "ബ്രെഡ്", "റൊട്ടി", "ब्रेड", "bakery"],
         "options": [
             {"platform": "QuickKart Express", "pack": "Britannia Whole Wheat Bread (400g)", "price_inr": 50, "eta_mins": 12},
             {"platform": "BazaarMart Value", "pack": "Harvest Gold Atta Bread (450g)", "price_inr": 48, "eta_mins": 24},
@@ -275,7 +275,7 @@ CATALOG: list[dict[str, Any]] = [
         "price_inr": 145,
         "in_stock": True,
         "eta_mins": 15,
-        "aliases": ["rice", "chawal", "basmati", "sona masoori", "ari", "staples"],
+        "aliases": ["rice", "chawal", "basmati", "sona masoori", "ari", "അരി", "चावल", "staples"],
         "options": [
             {"platform": "QuickKart Express", "pack": "India Gate Basmati Rice (1 kg)", "price_inr": 145, "eta_mins": 15},
             {"platform": "BazaarMart Value", "pack": "India Gate Basmati Rice (5 kg Family Pack)", "price_inr": 640, "eta_mins": 25},

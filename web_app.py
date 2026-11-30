@@ -290,15 +290,26 @@ Respond with ONLY valid JSON in this exact shape:
 {{"reply": "...", "set_language": null, "add": [{{"id": "item_id", "qty": 1}}], "remove": [], "add_usual": false, "clear_cart": false, "confirm_order": false}}"""
 
     messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+    # Sanitize history so it starts with 'user' and strictly alternates user/assistant
+    cleaned_history: list[dict[str, str]] = []
     for turn in history[-6:]:
         role = turn.get("role")
         content = str(turn.get("content", "")).strip()
-        if role in ("user", "assistant") and content:
-            messages.append({"role": role, "content": content})
+        if role not in ("user", "assistant") or not content:
+            continue
+        if not cleaned_history and role != "user":
+            continue
+        if cleaned_history and cleaned_history[-1]["role"] == role:
+            cleaned_history[-1]["content"] += " " + content
+        else:
+            cleaned_history.append({"role": role, "content": content})
+    if cleaned_history and cleaned_history[-1]["role"] == "user":
+        cleaned_history.pop()
+    messages.extend(cleaned_history)
     messages.append({"role": "user", "content": text})
 
     try:
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as session:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=25)) as session:
             async with session.post(
                 SARVAM_LLM_URL,
                 headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
@@ -309,10 +320,13 @@ Respond with ONLY valid JSON in this exact shape:
                 },
             ) as resp:
                 if resp.status != 200:
+                    err_body = await resp.text()
+                    print(f"[Parayu] Sarvam LLM HTTP {resp.status}: {err_body[:300]}")
                     return None
                 raw = await resp.json()
                 content = raw["choices"][0]["message"]["content"].strip()
-    except Exception:
+    except Exception as exc:
+        print(f"[Parayu] Sarvam LLM exception: {exc}")
         return None
 
     # Extract JSON object from model output
@@ -450,7 +464,12 @@ async def handle_assistant(request: web.Request) -> web.Response:
         ]
         hit_kw = None
         for alias in sorted(specific_aliases, key=len, reverse=True):
-            if re.search(rf"\b{re.escape(alias)}\b", low):
+            matched_alias = (
+                bool(re.search(rf"\b{re.escape(alias)}\b", low))
+                if alias.isascii()
+                else (alias in low)
+            )
+            if matched_alias:
                 hit_kw = alias
                 break
         if hit_kw and item["id"] not in seen_ids:
