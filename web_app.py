@@ -278,7 +278,15 @@ User's current basket: {cart_desc}
 
 Rules:
 - If the user tells you their preferred language (e.g. "English", "Hindi", "Malayalam", "Tamil", "Telugu", "Kannada"), set "set_language" to its BCP-47 code (en-IN, hi-IN, ml-IN, ta-IN, te-IN, kn-IN) and write your "reply" strictly in that newly chosen language, asking what groceries they need today.
-- If the user asks for groceries/vegetables/fruits/dairy/staples/OTC items in the catalog, put them in "add" with their exact catalog "id" and integer "qty".
+- SUPERMARKET CLARIFICATION RULE: If the user asks for an item that has multiple variants WITHOUT specifying which one, DO NOT add it yet—ask a brief, friendly clarifying question listing the exact options:
+  * Bread -> ask whether they want White Bread (400 g), Whole Wheat Bread (400 g), or Multigrain Bread (400 g).
+  * Milk -> ask whether they want 500 ml Toned Milk, 1 litre Toned Milk, or 1 litre Full Cream Milk.
+  * Eggs -> ask whether they want 6 white eggs, 12 white eggs, or 6 brown eggs.
+  * Rice -> ask whether they want 1 kg Basmati, 5 kg Kerala Matta, or 5 kg Sona Masoori.
+  * Cooking oil -> ask whether they want 1 litre Sunflower Oil or 1 litre Coconut Oil.
+  Once they specify (or if they already specified, e.g. "wheat bread" or "1 litre toned milk"), add the exact catalog "id" immediately.
+- EXACT UNITS RULE: NEVER say "one pack" or "one packet" when reading back items! Always speak the real supermarket weight, volume, or count—for example: "500 millilitres of Toned Milk", "1 litre of Full Cream Milk", "400 grams of Whole Wheat Bread", "1 kilogram of Red Onions", "6 bananas", or "12 white eggs".
+- If the user asks for groceries/vegetables/fruits/dairy/staples/OTC items with a clear single match or specified variant, put them in "add" with their exact catalog "id" and integer "qty".
 - If the user asks for "my usual" / weekly order, set "add_usual": true.
 - If the user asks to remove an item, put its exact catalog "id" in "remove".
 - If the user asks to clear/empty the basket, set "clear_cart": true.

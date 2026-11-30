@@ -688,6 +688,65 @@
     let currentAudio = null;
     let recentlyAddedIds = new Set();
 
+    // Active-listening barge-in monitor (echo-cancelled mic VAD while Parayu speaks)
+    let micStream = null;
+    let audioCtx = null;
+    let analyser = null;
+    let vadRafId = null;
+    let speechStartedAt = 0;
+    let loudFrames = 0;
+
+    async function ensureBargeInMonitor() {
+      if (analyser) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        src.connect(analyser);
+        runBargeInLoop();
+      } catch (_) {
+        // If mic stream unavailable, button-tap interruption still works
+      }
+    }
+
+    function runBargeInLoop() {
+      const data = new Float32Array(analyser.fftSize);
+      const tick = () => {
+        if (isSpeaking && conversationActive && !isListening) {
+          const elapsed = performance.now() - speechStartedAt;
+          if (elapsed > 350) {
+            analyser.getFloatTimeDomainData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+            const rms = Math.sqrt(sum / data.length);
+            if (rms > 0.055) {
+              loudFrames++;
+              if (loudFrames >= 5) {
+                loudFrames = 0;
+                stopAudioOnly();
+                startListening();
+              }
+            } else {
+              loudFrames = Math.max(0, loudFrames - 1);
+            }
+          }
+        } else {
+          loudFrames = 0;
+        }
+        vadRafId = requestAnimationFrame(tick);
+      };
+      vadRafId = requestAnimationFrame(tick);
+    }
+
     const LANG_MESSAGES = {
       "en-IN": "English selected. Tell me what groceries you need today.",
       "hi-IN": "हिन्दी चुनी गई है। बताएं आज आपको क्या मंगवाना है।",
@@ -732,6 +791,11 @@
     function speakText(text, audioBase64 = null, autoListenAfter = true) {
       stopAudioOnly();
       isSpeaking = true;
+      speechStartedAt = performance.now();
+      loudFrames = 0;
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
       document.getElementById("speakLabel").textContent = "Speaking…";
 
       const onFinish = () => {
@@ -771,6 +835,7 @@
     });
 
     async function handleSpeakButton() {
+      await ensureBargeInMonitor();
       // First tap: Parayu greets you aloud first, then starts listening automatically
       if (!hasGreeted) {
         hasGreeted = true;
