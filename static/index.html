@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parayu — Simple Voice Grocery Store</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EEE6;
+      --ink: #1E1B18;
+      --ink-muted: #5C554D;
+      --primary: #21573B;
+      --primary-hover: #19452E;
+      --primary-soft: #E8F3EC;
+      --accent: #C45B33;
+      --accent-soft: #FCEEE8;
+      --border: #E5DDD2;
+      --shadow: 0 4px 18px rgba(30, 27, 24, 0.06);
+      --radius: 18px;
+      --font-scale: 1;
+    }
+
+    body.text-lg { --font-scale: 1.15; }
+    body.text-xl { --font-scale: 1.3; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: calc(18px * var(--font-scale));
+      line-height: 1.5;
+      padding-bottom: 120px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 18px;
+    }
+
+    /* Header (Pnsara editorial warmth) */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: calc(26px * var(--font-scale));
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: calc(14px * var(--font-scale));
+      color: var(--ink-muted);
+    }
+
+    .size-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .size-label {
+      font-size: 14px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .size-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .size-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Status banner */
+    .status-banner {
+      margin: 16px 0;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: calc(15px * var(--font-scale));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .status-banner.demo {
+      background: #FFF9EC;
+      border-color: #F0D599;
+      color: #5E4307;
+    }
+
+    .status-banner.live {
+      background: var(--primary-soft);
+      border-color: #B7DEC8;
+      color: var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: calc(13px * var(--font-scale));
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: calc(21px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Language bar */
+    .lang-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .lang-btn {
+      min-height: 50px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: calc(17px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Voice Assistant Hero */
+    .voice-hero {
+      background: linear-gradient(135deg, #F3F8F5 0%, #FFFFFF 100%);
+      border: 2px solid #CBE3D5;
+    }
+
+    .voice-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .mic-btn {
+      min-height: 60px;
+      padding: 14px 26px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: calc(19px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(33, 87, 59, 0.25);
+    }
+
+    .mic-btn.listening {
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(196, 91, 51, 0.2);
+    }
+
+    .stop-btn {
+      min-height: 54px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ask-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .big-input {
+      flex: 1;
+      min-width: 220px;
+      min-height: 54px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      font-size: calc(18px * var(--font-scale));
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .big-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      min-height: 54px;
+      padding: 12px 24px;
+      border-radius: 14px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: calc(15px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .assistant-reply {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--surface);
+      border-left: 5px solid var(--primary);
+      font-size: calc(18px * var(--font-scale));
+    }
+
+    /* Usual Order Card */
+    .usual-card {
+      background: linear-gradient(135deg, #FFF9F5 0%, #FFFFFF 100%);
+      border: 2px solid #F1D3C6;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .usual-items {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      color: var(--ink);
+    }
+
+    .usual-cta {
+      min-height: 58px;
+      padding: 14px 26px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Categories & Product Grid */
+    .category-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 0 14px;
+    }
+
+    .cat-btn {
+      flex-shrink: 0;
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: capitalize;
+    }
+
+    .cat-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .warning-box {
+      background: #FFF4F0;
+      border: 2px solid #F2B8A2;
+      color: #7A2B11;
+      padding: 16px 18px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .product-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .product-name {
+      margin: 0;
+      font-size: calc(19px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .product-unit {
+      margin: 4px 0 0;
+      color: var(--ink-muted);
+      font-size: calc(15px * var(--font-scale));
+    }
+
+    .eta-pill {
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: calc(13px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .product-price {
+      font-size: calc(24px * var(--font-scale));
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .product-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-val {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 800;
+      font-size: calc(19px * var(--font-scale));
+    }
+
+    /* Sticky bottom bar (Pnsara storefront style) */
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--ink);
+      color: #fff;
+      padding: 14px 18px;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+      z-index: 40;
+    }
+
+    .sticky-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cart-summary {
+      font-size: calc(19px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .cart-sub {
+      font-size: calc(14px * var(--font-scale));
+      color: #D7CFC6;
+    }
+
+    .review-btn {
+      min-height: 54px;
+      padding: 12px 26px;
+      border-radius: 14px;
+      border: none;
+      background: #42A86F;
+      color: #fff;
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .review-btn:disabled {
+      background: #5C554D;
+      cursor: not-allowed;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 24, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 22px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h2 {
+      margin: 0 0 12px;
+      font-size: calc(24px * var(--font-scale));
+    }
+
+    .order-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .order-total {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0;
+      font-size: calc(22px * var(--font-scale));
+      font-weight: 800;
+    }
+
+    .info-box {
+      background: var(--surface-soft);
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin: 12px 0;
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions button { flex: 1; }
+
+    .compare-option {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .past-order {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: calc(15px * var(--font-scale));
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div>
+          <h1>Parayu</h1>
+          <p>Simple Voice Grocery Store for Seniors</p>
+        </div>
+      </div>
+      <div class="size-controls" aria-label="Text size">
+        <span class="size-label">Text Size:</span>
+        <button class="size-btn active" onclick="setTextSize('normal', this)">A</button>
+        <button class="size-btn" onclick="setTextSize('lg', this)">A+</button>
+        <button class="size-btn" onclick="setTextSize('xl', this)">A++</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBanner" class="status-banner demo">
+      <span id="statusText">Loading store status...</span>
+      <span class="badge">Simulated Demo — No Real Payments</span>
+    </div>
+
+    <!-- Step 1: Language Selection -->
+    <section class="card" aria-label="Choose language">
+      <h2 class="section-title">1. Choose Your Language</h2>
+      <p class="muted">Tap the language you are most comfortable with. Parayu will listen and speak in your language.</p>
+      <div class="lang-grid" id="langGrid">
+        <button class="lang-btn active" data-lang="en-IN" data-label="English">English</button>
+        <button class="lang-btn" data-lang="hi-IN" data-label="Hindi">हिन्दी (Hindi)</button>
+        <button class="lang-btn" data-lang="ml-IN" data-label="Malayalam">മലയാളം (Malayalam)</button>
+        <button class="lang-btn" data-lang="ta-IN" data-label="Tamil">தமிழ் (Tamil)</button>
+        <button class="lang-btn" data-lang="te-IN" data-label="Telugu">తెలుగు (Telugu)</button>
+        <button class="lang-btn" data-lang="kn-IN" data-label="Kannada">ಕನ್ನಡ (Kannada)</button>
+      </div>
+    </section>
+
+    <!-- Step 2: Voice / Text Helper -->
+    <section class="card voice-hero" aria-label="Voice assistant">
+      <h2 class="section-title">2. Tell Parayu What You Need</h2>
+      <p class="muted">Tap the green button and speak normally—or type below. Tap Stop anytime to interrupt.</p>
+      <div class="voice-controls">
+        <button id="micBtn" class="mic-btn" onclick="toggleVoice()">
+          <span id="micIcon">🎤</span>
+          <span id="micLabel">Tap to Speak</span>
+        </button>
+        <button class="stop-btn" onclick="stopSpeaking()">⏹ Stop Speaking</button>
+      </div>
+      <div class="ask-row">
+        <input id="askInput" class="big-input" type="text" placeholder="Try: Order my usual, or Onions and Potatoes..." />
+        <button class="btn-primary" onclick="sendAssistantText()">Ask Parayu</button>
+      </div>
+      <div class="quick-chips">
+        <button class="chip" onclick="quickAsk('Order my usual')">Order my usual</button>
+        <button class="chip" onclick="quickAsk('Onions and potatoes')">Onions &amp; Potatoes</button>
+        <button class="chip" onclick="quickAsk('Compare rice')">Compare Rice</button>
+        <button class="chip" onclick="quickAsk('Paracetamol')">Paracetamol (OTC)</button>
+        <button class="chip" onclick="quickAsk('Antibiotics')">Prescription Check</button>
+      </div>
+      <div id="assistantReply" class="assistant-reply">
+        Hello! Welcome to Parayu. Choose your language above, tap "Order My Usual", or tell me what groceries you need today.
+      </div>
+    </section>
+
+    <!-- Step 3: Usual Weekly Order -->
+    <section class="card usual-card" aria-label="Saved usual order">
+      <div>
+        <h2 class="section-title">Your Usual Weekly Order</h2>
+        <p class="muted" id="addressLine">Saved Address: Loading...</p>
+        <ul class="usual-items" id="usualList"></ul>
+      </div>
+      <button class="usual-cta" onclick="addUsualToBasket()">
+        + Add My Usual (₹<span id="usualTotal">253</span>)
+      </button>
+    </section>
+
+    <!-- Step 4: Browse Store -->
+    <section class="card" aria-label="Browse groceries">
+      <h2 class="section-title">3. Browse Groceries &amp; Essentials</h2>
+      <div class="ask-row" style="margin-top:0; margin-bottom:14px;">
+        <input id="searchInput" class="big-input" type="text" placeholder="Search milk, onions, atta, dal, bread, paracetamol..." oninput="loadCatalog()" />
+      </div>
+      <div class="category-bar" id="categoryBar"></div>
+      <div id="prescriptionWarning" class="warning-box" style="display:none;"></div>
+      <div id="productGrid" class="product-grid"></div>
+    </section>
+
+    <!-- Recent Demo Orders -->
+    <section class="card" aria-label="Recent demo orders">
+      <h2 class="section-title">Recent Simulated Orders</h2>
+      <p class="muted">Logged locally to <code>mock_orders.json</code> — no real charges or deliveries.</p>
+      <div id="ordersList" class="orders-list"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Basket Footer -->
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div>
+        <div class="cart-summary" id="cartSummary">Basket: 0 items · ₹0</div>
+        <div class="cart-sub">Cash on Delivery · Delivery in ~12 mins</div>
+      </div>
+      <button id="reviewBtn" class="review-btn" disabled onclick="openConfirmModal()">
+        Review &amp; Confirm Order →
+      </button>
+    </div>
+  </div>
+
+  <!-- Order Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="modalHeading">Confirm Your Demo Order</h2>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Compare Options Modal -->
+  <div id="compareModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="compareTitle">Compare Options</h2>
+      <div id="compareBody"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="closeModal('compareModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allCatalog = [];
+    let cart = {};
+    let usualOrderData = null;
+    let userProfile = null;
+    let selectedCategory = "all";
+    let selectedLang = "en-IN";
+    let recognition = null;
+    let isListening = false;
+
+    const LANG_GREETINGS = {
+      "en-IN": "Language set to English. Tell me what groceries you need, or tap Add My Usual.",
+      "hi-IN": "भाषा हिन्दी चुनी गई है। कृपया बताएं आज आपको कौन सा सामान चाहिए, या अपना नियमित ऑर्डर चुनें।",
+      "ml-IN": "മലയാളം തിരഞ്ഞെടുത്തു. ഇന്ന് നിങ്ങൾക്ക് ആവശ്യമുള്ള സാധനങ്ങൾ പറയൂ, അല്ലെങ്കിൽ പതിവ് ഓർഡർ തിരഞ്ഞെടുക്കൂ.",
+      "ta-IN": "தமிழ் தேர்ந்தெடுக்கப்பட்டது. இன்று உங்களுக்கு வேண்டிய மளிகைப் பொருட்களைச் சொல்லுங்கள்.",
+      "te-IN": "తెలుగు ఎంచుకోబడింది. ఈరోజు మీకు కావలసిన సరుకులు చెప్పండి.",
+      "kn-IN": "ಕನ್ನಡ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ. ಇಂದು ನಿಮಗೆ ಬೇಕಾದ ದಿನಸಿ ಸಾಮಾನುಗಳನ್ನು ತಿಳಿಸಿ."
+    };
+
+    function setTextSize(mode, btn) {
+      document.body.classList.remove("text-lg", "text-xl");
+      if (mode === "lg") document.body.classList.add("text-lg");
+      if (mode === "xl") document.body.classList.add("text-xl");
+      document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = selectedLang;
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (recognition && isListening) {
+        recognition.stop();
+      }
+    }
+
+    document.getElementById("langGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".lang-btn");
+      if (!btn) return;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedLang = btn.dataset.lang;
+      const msg = LANG_GREETINGS[selectedLang] || LANG_GREETINGS["en-IN"];
+      document.getElementById("assistantReply").textContent = msg;
+      speakText(msg);
+    });
+
+    function toggleVoice() {
+      stopSpeaking();
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        document.getElementById("assistantReply").textContent =
+          "Browser microphone recognition is not supported in this browser. Please type your request below or tap any item.";
+        return;
+      }
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.lang = selectedLang;
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById("micBtn").classList.add("listening");
+        document.getElementById("micLabel").textContent = "Listening... Tap to Stop";
+      };
+      recognition.onend = () => {
+        isListening = false;
+        document.getElementById("micBtn").classList.remove("listening");
+        document.getElementById("micLabel").textContent = "Tap to Speak";
+      };
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("askInput").value = transcript;
+        sendAssistantText();
+      };
+      recognition.onerror = () => {
+        isListening = false;
+        document.getElementById("micBtn").classList.remove("listening");
+        document.getElementById("micLabel").textContent = "Tap to Speak";
+      };
+      recognition.start();
+    }
+
+    function quickAsk(text) {
+      document.getElementById("askInput").value = text;
+      sendAssistantText();
+    }
+
+    async function sendAssistantText() {
+      stopSpeaking();
+      const input = document.getElementById("askInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const res = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+      const data = await res.json();
+      document.getElementById("assistantReply").textContent = data.reply;
+      speakText(data.reply);
+
+      if (data.action === "add_usual") {
+        addUsualToBasket(false);
+      } else if (data.action === "show_items" && data.items) {
+        renderProducts(data.items);
+      } else if (data.action === "compare" && data.item) {
+        openCompareModal(data.item.name);
+      }
+    }
+
+    async function loadStatus() {
+      const res = await fetch("/api/status");
+      const data = await res.json();
+      userProfile = data.user_profile;
+      usualOrderData = data.usual_order;
+
+      const banner = document.getElementById("statusBanner");
+      const statusText = document.getElementById("statusText");
+      statusText.textContent = data.keys.message;
+      banner.className = "status-banner " + (data.keys.live_voice_ready ? "live" : "demo");
+
+      document.getElementById("addressLine").textContent =
+        "Delivering to: " + userProfile.address + " · Cash on Delivery";
+      document.getElementById("usualTotal").textContent = usualOrderData.total_inr;
+
+      const ul = document.getElementById("usualList");
+      ul.innerHTML = usualOrderData.items
+        .map(i => `<li><strong>${i.quantity} × ${i.name}</strong> — ₹${i.subtotal_inr}</li>`)
+        .join("");
+
+      const catBar = document.getElementById("categoryBar");
+      const cats = ["all", ...data.categories];
+      catBar.innerHTML = cats
+        .map(c => `<button class="cat-btn ${c === 'all' ? 'active' : ''}" onclick="selectCategory('${c}', this)">${c.replace('_', ' ')}</button>`)
+        .join("");
+    }
+
+    function selectCategory(cat, btn) {
+      selectedCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      loadCatalog();
+    }
+
+    async function loadCatalog() {
+      const q = document.getElementById("searchInput").value.trim();
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (selectedCategory !== "all") params.set("category", selectedCategory);
+
+      const res = await fetch("/api/catalog?" + params.toString());
+      const data = await res.json();
+      if (!q && selectedCategory === "all") {
+        allCatalog = data.items;
+      }
+
+      const warn = document.getElementById("prescriptionWarning");
+      if (data.prescription_warning) {
+        warn.style.display = "block";
+        warn.textContent = data.prescription_warning;
+      } else {
+        warn.style.display = "none";
+      }
+
+      renderProducts(data.items);
+    }
+
+    function renderProducts(items) {
+      const grid = document.getElementById("productGrid");
+      if (!items.length) {
+        grid.innerHTML = `<p class="muted">No matching items found. Try another keyword or tap "All".</p>`;
+        return;
+      }
+      grid.innerHTML = items.map(item => {
+        const qty = cart[item.id]?.qty || 0;
+        return `
+          <div class="product-card">
+            <div class="product-top">
+              <div>
+                <h3 class="product-name">${item.name}</h3>
+                <p class="product-unit">${item.unit}</p>
+              </div>
+              <span class="eta-pill">${item.eta_mins} mins</span>
+            </div>
+            <div class="product-price">₹${item.price_inr}</div>
+            <div class="product-actions">
+              <button class="btn-secondary" onclick="openCompareModal('${item.name.replace(/'/g, "\\'")}')">Compare</button>
+              <div class="qty-box">
+                <button class="qty-btn" aria-label="Decrease" onclick="updateCart('${item.id}', -1)">−</button>
+                <span class="qty-val">${qty}</span>
+                <button class="qty-btn" aria-label="Increase" onclick="updateCart('${item.id}', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateCart(itemId, delta) {
+      const item = allCatalog.find(i => i.id === itemId);
+      if (!item) return;
+      const current = cart[itemId]?.qty || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete cart[itemId];
+      } else {
+        cart[itemId] = { item, qty: next };
+      }
+      updateStickyBar();
+      loadCatalog();
+    }
+
+    function addUsualToBasket(announce = true) {
+      if (!usualOrderData || !allCatalog.length) return;
+      for (const entry of usualOrderData.items) {
+        const item = allCatalog.find(i => i.id === entry.item_id);
+        if (item) {
+          cart[item.id] = { item, qty: entry.quantity };
+        }
+      }
+      updateStickyBar();
+      loadCatalog();
+      if (announce) {
+        const msg = `Added your usual order to the basket. Total is ${usualOrderData.total_inr} rupees with Cash on Delivery.`;
+        document.getElementById("assistantReply").textContent = msg;
+        speakText(msg);
+      }
+    }
+
+    function getCartTotals() {
+      const entries = Object.values(cart);
+      const count = entries.reduce((sum, e) => sum + e.qty, 0);
+      const total = entries.reduce((sum, e) => sum + e.qty * e.item.price_inr, 0);
+      return { entries, count, total };
+    }
+
+    function updateStickyBar() {
+      const { count, total } = getCartTotals();
+      document.getElementById("cartSummary").textContent =
+        `Basket: ${count} ${count === 1 ? "item" : "items"} · ₹${total}`;
+      document.getElementById("reviewBtn").disabled = count === 0;
+    }
+
+    function openConfirmModal() {
+      const { entries, total } = getCartTotals();
+      if (!entries.length) return;
+
+      const linesHtml = entries
+        .map(e => `<div class="order-line"><span>${e.qty} × ${e.item.name}</span><strong>₹${e.qty * e.item.price_inr}</strong></div>`)
+        .join("");
+
+      document.getElementById("modalHeading").textContent = "Please Confirm Your Order";
+      document.getElementById("modalBody").innerHTML = `
+        ${linesHtml}
+        <div class="order-total"><span>Total</span><span>₹${total}</span></div>
+        <div class="info-box">
+          <strong>Delivery Address:</strong><br/>${userProfile.address}<br/><br/>
+          <strong>Payment:</strong> Cash on Delivery · <strong>ETA:</strong> ~12 mins<br/>
+          <small>Simulated demo order — logged locally to mock_orders.json with no real charge.</small>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="closeModal('confirmModal')">Go Back</button>
+          <button class="btn-primary" onclick="placeOrder()">Yes, Place Demo Order</button>
+        </div>
+      `;
+      document.getElementById("confirmModal").classList.add("open");
+      speakText(`Your total is ${total} rupees with Cash on Delivery. Please tap Yes to confirm your demo order.`);
+    }
+
+    async function placeOrder() {
+      const { entries, total } = getCartTotals();
+      const summary = entries.map(e => `${e.qty} x ${e.item.name}`).join(", ");
+      const res = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items_summary: summary,
+          total_inr: total,
+          payment_mode: "Cash on Delivery"
+        })
+      });
+      const data = await res.json();
+
+      cart = {};
+      updateStickyBar();
+      loadCatalog();
+      loadOrders();
+
+      document.getElementById("modalHeading").textContent = "Order Confirmed! 🎉";
+      document.getElementById("modalBody").innerHTML = `
+        <div class="info-box" style="background:#E8F3EC;">
+          <strong>Demo Order ID:</strong> ${data.order_id}<br/>
+          <strong>Total:</strong> ₹${data.total_inr} (${data.payment_mode})<br/>
+          <strong>Estimated Delivery:</strong> ${data.eta_mins} mins<br/>
+          <strong>Address:</strong> ${data.delivery_address}
+        </div>
+        <p class="muted">${data.note}</p>
+        <div class="modal-actions">
+          <button class="btn-primary" onclick="closeModal('confirmModal')">Done</button>
+        </div>
+      `;
+      speakText(`Your demo order ${data.order_id} is confirmed for ${data.total_inr} rupees with Cash on Delivery. Estimated delivery is ${data.eta_mins} minutes.`);
+    }
+
+    async function openCompareModal(itemName) {
+      const res = await fetch("/api/compare?item=" + encodeURIComponent(itemName));
+      const data = await res.json();
+      document.getElementById("compareTitle").textContent = `Compare: ${data.item_name || itemName}`;
+      if (!data.found) {
+        document.getElementById("compareBody").innerHTML = `<p class="muted">${data.message}</p>`;
+      } else {
+        document.getElementById("compareBody").innerHTML = data.options
+          .map(opt => `
+            <div class="compare-option">
+              <strong>${opt.platform}</strong><br/>
+              ${opt.pack}<br/>
+              <span style="font-size:1.3em; font-weight:800;">₹${opt.price_inr}</span> · Delivery in <strong>${opt.eta_mins} mins</strong>
+            </div>
+          `)
+          .join("");
+      }
+      document.getElementById("compareModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    async function loadOrders() {
+      const res = await fetch("/api/orders");
+      const data = await res.json();
+      const list = document.getElementById("ordersList");
+      if (!data.orders.length) {
+        list.innerHTML = `<p class="muted">No demo orders placed yet.</p>`;
+        return;
+      }
+      list.innerHTML = data.orders
+        .map(o => `
+          <div class="past-order">
+            <strong>${o.order_id}</strong> · ₹${o.total_inr} (${o.payment_mode}) · ETA ${o.eta_mins} mins<br/>
+            ${o.items_summary}
+          </div>
+        `)
+        .join("");
+    }
+
+    document.getElementById("askInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendAssistantText();
+    });
+
+    (async function init() {
+      await loadStatus();
+      await loadCatalog();
+      await loadOrders();
+    })();
+  </script>
+</body>
+</html>

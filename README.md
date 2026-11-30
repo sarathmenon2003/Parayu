@@ -45,27 +45,32 @@ A voice-first multilingual grocery ordering agent built with **LiveKit Agents** 
    SARVAM_API_KEY=your_sarvam_api_key
    ```
 
-## Running the Agent
+## Running the App
 
-### One-Command Docker Setup (Recommended)
-Make sure you have copied `.env.example` to `.env` with your API keys, then run:
+### One-Command Docker Setup (No `.env` or API Keys Required)
 ```bash
 docker compose up --build
 ```
+Then open **http://localhost:3000** in your browser.
+
+- Starts cleanly **without a `.env` file or any secret keys** — displays a clear status banner for LiveKit/Sarvam keys while keeping the full elderly-friendly storefront, browser voice assistant, usual order, price comparison, and simulated order flow active.
+- If you add a `.env` file (copied from `.env.example`) with LiveKit and Sarvam keys, the app automatically detects them.
 
 ### Local Python Setup
-- **Local voice test (mic & speakers in terminal):**
+- **Web Storefront (port 3000, works without keys):**
   ```bash
-  python agent.py console
+  python web_app.py
   ```
 
-- **LiveKit Cloud dev worker:**
+- **LiveKit + Sarvam AI Voice Agent (requires `.env` keys):**
   ```bash
-  python agent.py dev
+  python agent.py console   # mic & speakers in terminal
+  python agent.py dev       # LiveKit Cloud worker
   ```
 
 ## Project Structure
 
-- `agent.py` — LiveKit `AgentServer`, `AgentSession`, Sarvam STT/LLM/TTS pipeline, dynamic language switching, and conversation instructions.
-- `mock_store.py` — In-memory grocery & OTC catalog, saved user profile/usual order, and `@llm.function_tool` functions (`get_usual_order`, `list_available_items`, `search_groceries`, `compare_options`, `place_mock_order`).
-- `Dockerfile` & `docker-compose.yml` — One-command containerized deployment (`docker compose up --build`).
+- `web_app.py` & `static/index.html` — Elderly-friendly, Pnsara-inspired web storefront on port `3000` with large text controls, language picker, browser voice assistant, one-tap usual order, price comparison, and simulated checkout.
+- `agent.py` — LiveKit `AgentServer`, `AgentSession`, Sarvam STT/LLM/TTS pipeline, dynamic language switching, barge-in interruption, and conversation instructions.
+- `mock_store.py` — In-memory 29-item grocery & OTC catalog, saved user profile/usual order, and `@llm.function_tool` functions (`get_usual_order`, `list_available_items`, `search_groceries`, `compare_options`, `place_mock_order`).
+- `Dockerfile` & `docker-compose.yml` — One-command containerized deployment on port `3000`.

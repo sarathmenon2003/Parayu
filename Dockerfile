@@ -1,7 +1,8 @@
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PORT=3000
 
 WORKDIR /app
 
@@ -13,6 +14,9 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY agent.py mock_store.py ./
+COPY agent.py mock_store.py web_app.py ./
+COPY static ./static
 
-CMD ["python", "agent.py", "start"]
+EXPOSE 3000
+
+CMD ["python", "web_app.py"]
