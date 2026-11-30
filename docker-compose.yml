@@ -1,0 +1,7 @@
+services:
+  parayu-agent:
+    build: .
+    container_name: parayu-agent
+    env_file:
+      - .env
+    restart: unless-stopped

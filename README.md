@@ -47,6 +47,13 @@ A voice-first multilingual grocery ordering agent built with **LiveKit Agents** 
 
 ## Running the Agent
 
+### One-Command Docker Setup (Recommended)
+Make sure you have copied `.env.example` to `.env` with your API keys, then run:
+```bash
+docker compose up --build
+```
+
+### Local Python Setup
 - **Local voice test (mic & speakers in terminal):**
   ```bash
   python agent.py console
@@ -61,3 +68,4 @@ A voice-first multilingual grocery ordering agent built with **LiveKit Agents** 
 
 - `agent.py` — LiveKit `AgentServer`, `AgentSession`, Sarvam STT/LLM/TTS pipeline, dynamic language switching, and conversation instructions.
 - `mock_store.py` — In-memory grocery & OTC catalog, saved user profile/usual order, and `@llm.function_tool` functions (`get_usual_order`, `list_available_items`, `search_groceries`, `compare_options`, `place_mock_order`).
+- `Dockerfile` & `docker-compose.yml` — One-command containerized deployment (`docker compose up --build`).
