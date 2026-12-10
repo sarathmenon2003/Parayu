@@ -1,5 +1,6 @@
 .env
 .venv/
+.tokens/
 __pycache__/
 *.pyc
 mock_orders.json

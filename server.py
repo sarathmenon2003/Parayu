@@ -49,12 +49,29 @@ async def handle_index(_request: web.Request) -> web.StreamResponse:
     return web.FileResponse(STATIC_DIR / "index.html")
 
 
+def _commerce_mode() -> str:
+    mode = os.environ.get("COMMERCE_PROVIDER", "mock").strip().lower()
+    return "instamart" if mode == "instamart" else "mock"
+
+
 async def handle_status(_request: web.Request) -> web.Response:
+    mode = _commerce_mode()
+    profile = (
+        mock_store.USER_PROFILE
+        if mode == "mock"
+        else {
+            "name": "Swiggy Shopper",
+            "address": "Select delivery address in voice session",
+            "default_payment_mode": "Live checkout disabled",
+        }
+    )
     return web.json_response(
         {
             "app": "Parayu",
+            "commerce_provider": mode,
+            "checkout_enabled": mode == "mock",
             "keys": _keys_status(),
-            "user_profile": mock_store.USER_PROFILE,
+            "user_profile": profile,
         }
     )
 
@@ -79,7 +96,7 @@ async def handle_token(_request: web.Request) -> web.Response:
     token = (
         api.AccessToken(api_key, api_secret)
         .with_identity(identity)
-        .with_name(mock_store.USER_PROFILE["name"])
+        .with_name(mock_store.USER_PROFILE["name"] if _commerce_mode() == "mock" else "Swiggy Shopper")
         .with_grants(
             api.VideoGrants(
                 room_join=True,

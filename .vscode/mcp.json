@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "codegraph": {
+      "type": "stdio",
+      "command": "codegraph",
+      "args": [
+        "serve",
+        "--mcp",
+        "--no-telemetry",
+        "--path",
+        "C:\\Users\\admin\\Desktop\\parayu\\Parayu"
+      ]
+    },
+    "swiggy-instamart": {
+      "type": "http",
+      "url": "https://mcp.swiggy.com/im"
+    }
+  }
+}

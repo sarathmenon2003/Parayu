@@ -15,6 +15,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY agent.py mock_store.py server.py start.py ./
+COPY integrations ./integrations
+COPY services ./services
 COPY static ./static
 
 EXPOSE 3000

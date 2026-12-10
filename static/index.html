@@ -160,7 +160,27 @@
       gap: 20px;
     }
 
+    .talk-stage {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .talk-wave-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
     .talk-btn {
+      position: relative;
+      z-index: 1;
       width: 160px;
       height: 160px;
       border-radius: 50%;
@@ -186,12 +206,46 @@
     }
 
     .talk-btn.connected {
-      background: var(--terra);
-      box-shadow: 0 0 0 10px rgba(181, 71, 36, 0.11), 0 10px 24px rgba(181, 71, 36, 0.2);
+      background: var(--green);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 10px 24px rgba(29, 77, 53, 0.22);
     }
 
     .talk-btn.connected:hover {
+      background: var(--green-dark);
+    }
+
+    .talk-btn.connected.listening {
+      background: #1f6b46;
+      box-shadow: 0 0 0 6px rgba(32, 134, 78, 0.2), 0 10px 24px rgba(29, 77, 53, 0.28);
+    }
+
+    .talk-btn.connected.speaking {
+      background: var(--terra);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 10px 24px rgba(181, 71, 36, 0.24);
+    }
+
+    .talk-btn.connected.speaking:hover {
       background: var(--terra-dark);
+    }
+
+    .talk-btn.connected.thinking {
+      background: #8a6220;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 10px 22px rgba(138, 98, 32, 0.22);
+    }
+
+    .talk-btn.connected.paused {
+      background: #6a635a;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .ptt-shortcut-hint {
+      display: none;
+      font-size: calc(13px * var(--scale));
+      color: var(--muted);
+    }
+
+    .ptt-shortcut-hint.visible {
+      display: block;
     }
 
     .talk-btn svg {
@@ -262,6 +316,79 @@
       background: var(--green-tint);
       border-color: var(--green);
       color: var(--green);
+    }
+
+    .end-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(181, 71, 36, 0.38);
+      background: var(--terra-tint);
+      color: var(--terra);
+      font-family: var(--sans);
+      font-size: calc(15px * var(--scale));
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .end-btn:hover {
+      border-color: var(--terra);
+      background: rgba(181, 71, 36, 0.14);
+    }
+
+    .mic-panel {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      text-align: left;
+      font-size: calc(13px * var(--scale));
+      color: var(--muted);
+    }
+
+    .mic-panel.visible {
+      display: flex;
+    }
+
+    .mic-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mic-select {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: calc(13px * var(--scale));
+    }
+
+    .mic-meter {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .mic-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.08s linear;
     }
 
     .captions {
@@ -510,6 +637,54 @@
 
     .confirm-btn:hover { background: var(--green-dark); }
 
+    .confirm-btn:disabled {
+      background: var(--line);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .mode-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: calc(12px * var(--scale));
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .mode-pill.synced {
+      background: var(--green-tint);
+      color: var(--green);
+      border-color: #C6DEC9;
+    }
+
+    .mode-pill.draft {
+      background: var(--terra-tint);
+      color: var(--terra);
+      border-color: #E7C2B4;
+    }
+
+    .fee-breakdown {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      font-size: calc(14px * var(--scale));
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .fee-row {
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+
     .confirmed-note {
       margin-top: 16px;
       padding: 20px;
@@ -558,18 +733,25 @@
       </div>
 
       <div class="voice-stage">
-        <button id="talkBtn" class="talk-btn" onclick="toggleCall()">
-          <svg id="talkIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
-            <path d="M5 10a7 7 0 0 0 14 0"></path>
-            <line x1="12" y1="19" x2="12" y2="22"></line>
-          </svg>
-          <span id="talkLabel">Start Talking</span>
-        </button>
+        <div class="talk-stage">
+          <canvas id="talkWaveCanvas" class="talk-wave-canvas" width="224" height="224" aria-hidden="true"></canvas>
+          <button id="talkBtn" class="talk-btn" onclick="handleTalkButton()">
+            <svg id="talkIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+              <path d="M5 10a7 7 0 0 0 14 0"></path>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+            </svg>
+            <span id="talkLabel">Start Call</span>
+          </button>
+        </div>
 
         <div class="state-row">
           <span id="stateDot" class="state-dot"></span>
           <span id="stateText">Ready</span>
+        </div>
+
+        <div id="pttHint" class="ptt-shortcut-hint">
+          Tap the circle or press <strong>Space</strong> to speak · Tap again when done
         </div>
 
         <div id="callControls" class="call-controls">
@@ -580,6 +762,22 @@
             </svg>
             <span id="pauseLabel">Pause Call</span>
           </button>
+          <button id="endBtn" class="end-btn" onclick="disconnectRoom()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span>End Call</span>
+          </button>
+        </div>
+
+        <div id="micPanel" class="mic-panel">
+          <div class="mic-row">
+            <label for="micSelect">Mic:</label>
+            <select id="micSelect" class="mic-select" onchange="switchMic(this.value)"></select>
+          </div>
+          <div class="mic-meter"><div id="micMeterFill" class="mic-meter-fill"></div></div>
+          <span id="micHint">Checking microphone input…</span>
         </div>
 
         <div id="keyNotice" class="key-notice"></div>
@@ -599,7 +797,10 @@
     <!-- Right: Real-Time Paper Order Slip -->
     <aside class="slip" aria-label="Your order list">
       <div class="slip-head">
-        <h2>Your Order</h2>
+        <div>
+          <h2 style="display:inline-block;">Your Order</h2>
+          <span id="cartModeBadge" class="mode-pill">Mock Demo</span>
+        </div>
         <button id="clearBtn" class="clear-link" style="display:none;" onclick="sendUiCommand({ action: 'clear' })">Clear all</button>
       </div>
 
@@ -610,12 +811,13 @@
       </div>
 
       <div id="summaryBox" class="slip-footer" style="display:none;">
+        <div id="feeBreakdown" class="fee-breakdown" style="display:none;"></div>
         <div class="total-line">
-          <span class="total-label">Total</span>
-          <span class="total-value">₹<span id="totalAmount">0</span></span>
+          <span id="totalLabel" class="total-label">Total</span>
+          <span class="total-value"><span id="totalAmount">₹0</span></span>
         </div>
         <div class="meta-block" id="deliveryInfo"></div>
-        <button class="confirm-btn" onclick="sendUiCommand({ action: 'confirm_order' })">Confirm Demo Order</button>
+        <button id="confirmBtn" class="confirm-btn" onclick="sendUiCommand({ action: 'confirm_order' })">Confirm Demo Order</button>
       </div>
 
       <div id="confirmedCard" class="confirmed-note" style="display:none;"></div>
@@ -626,6 +828,7 @@
 
   <script>
     const MIC_SVG = `<rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><line x1="12" y1="19" x2="12" y2="22"></line>`;
+    const SEND_SVG = `<polyline points="20 6 9 17 4 12"></polyline>`;
     const END_SVG = `<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>`;
     const PAUSE_SVG = `<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>`;
     const RESUME_SVG = `<polygon points="6 4 20 12 6 20 6 4"></polygon>`;
@@ -633,7 +836,14 @@
     let room = null;
     let isConnected = false;
     let isPaused = false;
+    let pttActive = false;
+    let pttBusy = false;
     let userProfile = null;
+    let agentMode = "idle";
+    let currentMicLevel = 0;
+    let currentAgentLevel = 0;
+    let remoteAudioCtx = null;
+    let remoteRafId = null;
     const decoder = new TextDecoder();
     const encoder = new TextEncoder();
 
@@ -649,15 +859,85 @@
       document.getElementById("stateText").textContent = label;
       const dot = document.getElementById("stateDot");
       dot.className = "state-dot" + (dotClass ? " " + dotClass : "");
+      agentMode = dotClass || "idle";
     }
 
-    async function toggleCall() {
-      if (isConnected && room) {
-        await disconnectRoom();
+    function updateTalkButtonUi() {
+      const btn = document.getElementById("talkBtn");
+      const icon = document.getElementById("talkIcon");
+      const label = document.getElementById("talkLabel");
+      btn.classList.remove("connected", "listening", "speaking", "thinking", "paused");
+
+      if (!isConnected) {
+        icon.innerHTML = MIC_SVG;
+        label.textContent = "Start Call";
         return;
       }
-      await connectRoom();
+
+      btn.classList.add("connected");
+      if (isPaused) {
+        btn.classList.add("paused");
+        icon.innerHTML = RESUME_SVG;
+        label.textContent = "Resume Call";
+      } else if (pttActive) {
+        btn.classList.add("listening");
+        icon.innerHTML = SEND_SVG;
+        label.textContent = "Tap When Done";
+      } else if (agentMode === "speaking") {
+        btn.classList.add("speaking");
+        icon.innerHTML = MIC_SVG;
+        label.textContent = "Tap to Interrupt";
+      } else if (agentMode === "thinking") {
+        btn.classList.add("thinking");
+        icon.innerHTML = MIC_SVG;
+        label.textContent = "Thinking…";
+      } else {
+        icon.innerHTML = MIC_SVG;
+        label.textContent = "Tap to Speak";
+      }
     }
+
+    async function handleTalkButton() {
+      if (pttBusy) return;
+      if (!isConnected || !room) {
+        await connectRoom();
+        return;
+      }
+      if (isPaused) {
+        await togglePause();
+        return;
+      }
+
+      pttBusy = true;
+      try {
+        if (!pttActive) {
+          pttActive = true;
+          updateTalkButtonUi();
+          setAgentState("Listening — Tap or Space When Done", "listening");
+          await room.localParticipant.setMicrophoneEnabled(true);
+          await sendUiCommand({ action: "ptt_start" });
+        } else {
+          pttActive = false;
+          updateTalkButtonUi();
+          setAgentState("Thinking…", "thinking");
+          await room.localParticipant.setMicrophoneEnabled(false);
+          await sendUiCommand({ action: "ptt_stop" });
+        }
+      } catch (_) {
+        pttActive = false;
+        updateTalkButtonUi();
+      } finally {
+        pttBusy = false;
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code !== "Space" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      e.preventDefault();
+      handleTalkButton();
+    });
 
     async function connectRoom() {
       const notice = document.getElementById("keyNotice");
@@ -701,11 +981,15 @@
             el.autoplay = true;
             el.muted = isPaused;
             document.getElementById("audioContainer").appendChild(el);
+            startRemoteAudioMeter(track);
           }
         });
 
         room.on(RoomEvent.TrackUnsubscribed, (track) => {
           track.detach().forEach(el => el.remove());
+          if (track.kind === Track.Kind.Audio) {
+            stopRemoteAudioMeter();
+          }
         });
 
         room.on(RoomEvent.DataReceived, (payload, _participant, _kind, topic) => {
@@ -728,12 +1012,16 @@
 
         isConnected = true;
         isPaused = false;
-        document.getElementById("talkBtn").classList.add("connected");
-        document.getElementById("talkIcon").innerHTML = END_SVG;
-        document.getElementById("talkLabel").textContent = "End Call";
+        pttActive = false;
+        await initMicTools();
+        // Keep mic muted after publishing so Tap-to-Talk unmutes instantaneously without background noise
+        await room.localParticipant.setMicrophoneEnabled(false);
+
         document.getElementById("callControls").classList.add("visible");
+        document.getElementById("pttHint").classList.add("visible");
         updatePauseButton();
-        setAgentState("Connected — Listening", "listening");
+        setAgentState("Connected — Tap or Space to Speak", "idle");
+        updateTalkButtonUi();
         document.getElementById("agentCaption").textContent = "Connected to Parayu. Waiting for greeting…";
       } catch (err) {
         notice.textContent = "Could not connect to LiveKit: " + (err.message || err);
@@ -745,9 +1033,11 @@
     async function togglePause() {
       if (!room || !isConnected) return;
       isPaused = !isPaused;
-      try {
-        await room.localParticipant.setMicrophoneEnabled(!isPaused);
-      } catch (_) {}
+      if (isPaused) {
+        pttActive = false;
+        try { await room.localParticipant.setMicrophoneEnabled(false); } catch (_) {}
+        await sendUiCommand({ action: "ptt_cancel" });
+      }
       document.querySelectorAll("#audioContainer audio").forEach(el => {
         el.muted = isPaused;
       });
@@ -755,8 +1045,9 @@
       if (isPaused) {
         setAgentState("Paused — Order Saved", "paused");
       } else {
-        setAgentState("Listening", "listening");
+        setAgentState("Ready — Tap or Space to Speak", "idle");
       }
+      updateTalkButtonUi();
     }
 
     function updatePauseButton() {
@@ -782,36 +1073,223 @@
       resetCallUi();
     }
 
+    let micAudioCtx = null;
+    let micRafId = null;
+
+    function stopRemoteAudioMeter() {
+      currentAgentLevel = 0;
+      if (remoteRafId !== null) {
+        cancelAnimationFrame(remoteRafId);
+        remoteRafId = null;
+      }
+      if (remoteAudioCtx) {
+        try { remoteAudioCtx.close(); } catch (_) {}
+        remoteAudioCtx = null;
+      }
+    }
+
+    function startRemoteAudioMeter(track) {
+      stopRemoteAudioMeter();
+      const mediaTrack = track && track.mediaStreamTrack;
+      if (!mediaTrack) return;
+      try {
+        remoteAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = remoteAudioCtx.createMediaStreamSource(new MediaStream([mediaTrack]));
+        const analyser = remoteAudioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const buf = new Uint8Array(analyser.frequencyBinCount);
+
+        const tick = () => {
+          if (isPaused) {
+            currentAgentLevel = 0;
+          } else {
+            analyser.getByteTimeDomainData(buf);
+            let peak = 0;
+            for (let i = 0; i < buf.length; i++) {
+              const amp = Math.abs(buf[i] - 128);
+              if (amp > peak) peak = amp;
+            }
+            currentAgentLevel = Math.min(1, peak / 36);
+          }
+          remoteRafId = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch (_) {
+        currentAgentLevel = 0;
+      }
+    }
+
+    function stopMicMeter() {
+      currentMicLevel = 0;
+      if (micRafId !== null) {
+        cancelAnimationFrame(micRafId);
+        micRafId = null;
+      }
+      if (micAudioCtx) {
+        try { micAudioCtx.close(); } catch (_) {}
+        micAudioCtx = null;
+      }
+      const fill = document.getElementById("micMeterFill");
+      if (fill) fill.style.width = "0%";
+    }
+
+    async function populateMicList() {
+      const sel = document.getElementById("micSelect");
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const inputs = devices.filter(d => d.kind === "audioinput");
+        const activeId = room && room.getActiveDevice ? room.getActiveDevice("audioinput") : "";
+        sel.innerHTML = inputs.map((d, i) =>
+          `<option value="${escapeHtml(d.deviceId)}" ${d.deviceId === activeId ? "selected" : ""}>${escapeHtml(d.label || `Microphone ${i + 1}`)}</option>`
+        ).join("");
+      } catch (_) {}
+    }
+
+    function startMicMeterFromRoom() {
+      stopMicMeter();
+      if (!room) return;
+      const pubs = Array.from(room.localParticipant.audioTrackPublications.values());
+      const track = pubs[0] && pubs[0].track && pubs[0].track.mediaStreamTrack;
+      const hint = document.getElementById("micHint");
+      if (!track) {
+        hint.textContent = "No microphone track active.";
+        return;
+      }
+      try {
+        micAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = micAudioCtx.createMediaStreamSource(new MediaStream([track]));
+        const analyser = micAudioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const buf = new Uint8Array(analyser.frequencyBinCount);
+        let maxSeen = 0;
+        let activeListenStart = null;
+        hint.textContent = "Mic ready — tap circle or press Space to speak.";
+        hint.style.color = "var(--muted)";
+
+        const tick = () => {
+          analyser.getByteTimeDomainData(buf);
+          let peak = 0;
+          if (pttActive && !isPaused) {
+            for (let i = 0; i < buf.length; i++) {
+              const amp = Math.abs(buf[i] - 128);
+              if (amp > peak) peak = amp;
+            }
+          }
+          if (peak > maxSeen) maxSeen = peak;
+          currentMicLevel = (!pttActive || isPaused) ? 0 : Math.min(1, peak / 36);
+          const pct = Math.min(100, Math.round((peak / 40) * 100));
+          document.getElementById("micMeterFill").style.width = pct + "%";
+
+          if (pttActive && !isPaused) {
+            if (activeListenStart === null) activeListenStart = performance.now();
+            if (maxSeen >= 3) {
+              hint.textContent = "Microphone audio detected.";
+              hint.style.color = "var(--green)";
+            } else if (performance.now() - activeListenStart > 3000) {
+              hint.textContent = "No mic sound detected — switch Mic above or check Windows Sound input.";
+              hint.style.color = "var(--terra)";
+            } else {
+              hint.textContent = "Listening… tap circle or press Space when done.";
+              hint.style.color = "var(--green)";
+            }
+          } else {
+            activeListenStart = null;
+            if (maxSeen >= 3) {
+              hint.textContent = "Mic muted until you tap circle or press Space.";
+              hint.style.color = "var(--muted)";
+            }
+          }
+          micRafId = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch (_) {
+        hint.textContent = "Mic level meter unavailable.";
+      }
+    }
+
+    async function initMicTools() {
+      document.getElementById("micPanel").classList.add("visible");
+      await populateMicList();
+      startMicMeterFromRoom();
+    }
+
+    async function switchMic(deviceId) {
+      if (!room || !deviceId) return;
+      try {
+        await room.switchActiveDevice("audioinput", deviceId);
+        document.getElementById("micHint").textContent = "Switched microphone — speak to test…";
+        document.getElementById("micHint").style.color = "var(--muted)";
+        startMicMeterFromRoom();
+      } catch (err) {
+        document.getElementById("micHint").textContent = "Failed to switch mic: " + (err.message || err);
+      }
+    }
+
     function resetCallUi() {
       isConnected = false;
       isPaused = false;
+      pttActive = false;
+      pttBusy = false;
+      stopMicMeter();
+      stopRemoteAudioMeter();
+      document.getElementById("micPanel").classList.remove("visible");
       document.getElementById("audioContainer").innerHTML = "";
-      document.getElementById("talkBtn").classList.remove("connected");
-      document.getElementById("talkIcon").innerHTML = MIC_SVG;
-      document.getElementById("talkLabel").textContent = "Start Talking";
       document.getElementById("callControls").classList.remove("visible");
+      document.getElementById("pttHint").classList.remove("visible");
       updatePauseButton();
       setAgentState("Ready");
+      updateTalkButtonUi();
     }
 
     function handleUiEvent(ev) {
-      if (ev.type === "state") {
+      if (ev.type === "ptt_state") {
+        pttActive = Boolean(ev.active);
+        updateTalkButtonUi();
+      } else if (ev.type === "state") {
         if (isPaused) return;
         const s = (ev.state || "").toLowerCase();
-        if (s.includes("speak")) setAgentState("Speaking", "speaking");
+        if (pttActive && !s.includes("speak")) {
+          setAgentState("Listening — Tap or Space When Done", "listening");
+          updateTalkButtonUi();
+          return;
+        }
+        if (s.includes("speak")) setAgentState("Speaking — Tap or Space to Interrupt", "speaking");
         else if (s.includes("think")) setAgentState("Thinking…", "thinking");
-        else if (s.includes("listen")) setAgentState("Listening", "listening");
+        else setAgentState("Ready — Tap or Space to Speak", "idle");
+        updateTalkButtonUi();
       } else if (ev.type === "user_transcript" && ev.text) {
         const el = document.getElementById("userCaption");
         el.style.display = "block";
         el.textContent = "You: " + ev.text;
       } else if (ev.type === "agent_transcript" && ev.text) {
         document.getElementById("agentCaption").textContent = ev.text;
+      } else if (ev.type === "notice" && ev.message) {
+        document.getElementById("agentCaption").textContent = ev.message;
       }
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatInr(val) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return null;
+      const num = Number(val);
+      return Number.isInteger(num) ? `₹${num}` : `₹${num.toFixed(2)}`;
     }
 
     async function sendUiCommand(cmd) {
       if (!room || !isConnected) return;
+      if (cmd && cmd.action === "confirm_order" && document.getElementById("confirmBtn").disabled) {
+        return;
+      }
       try {
         const data = encoder.encode(JSON.stringify(cmd));
         await room.localParticipant.publishData(data, { reliable: true, topic: "ui_command" });
@@ -824,19 +1302,32 @@
       const summaryBox = document.getElementById("summaryBox");
       const clearBtn = document.getElementById("clearBtn");
       const confirmedCard = document.getElementById("confirmedCard");
+      const badge = document.getElementById("cartModeBadge");
+      const feeBox = document.getElementById("feeBreakdown");
+      const confirmBtn = document.getElementById("confirmBtn");
+      const cartState = snapshot.cart_state || (snapshot.commerce_provider === "instamart" ? "draft" : "mock");
+      const checkoutEnabled = snapshot.checkout_enabled !== false && snapshot.commerce_provider !== "instamart";
 
-      if (snapshot.confirmed_order) {
+      badge.className = "mode-pill" + (cartState === "synced" ? " synced" : cartState === "draft" ? " draft" : "");
+      badge.textContent =
+        cartState === "synced"
+          ? "Synced with Instamart"
+          : cartState === "draft"
+            ? "Draft Cart (Estimated)"
+            : "Mock Demo";
+
+      if (snapshot.confirmed_order && checkoutEnabled) {
         const o = snapshot.confirmed_order;
         confirmedCard.style.display = "block";
         confirmedCard.innerHTML = `
           <h3>Order Confirmed</h3>
           <p>
-            <strong>${o.order_id}</strong> · ₹${o.total_inr} (${o.payment_mode})<br />
-            ${o.items_summary || ""}<br />
-            Arriving in ~${o.eta_mins} mins. Simulated demo order — no real payment.
+            <strong>${escapeHtml(o.order_id)}</strong> · ₹${escapeHtml(o.total_inr)} (${escapeHtml(o.payment_mode)})<br />
+            ${escapeHtml(o.items_summary || "")}<br />
+            Arriving in ~${escapeHtml(o.eta_mins)} mins. Simulated demo order — no real payment.
           </p>
         `;
-      } else if (items.length > 0) {
+      } else if (items.length > 0 || !checkoutEnabled) {
         confirmedCard.style.display = "none";
       }
 
@@ -854,38 +1345,229 @@
       clearBtn.style.display = "inline-block";
       summaryBox.style.display = "block";
 
-      container.innerHTML = `<div class="order-rows">` + items.map(item => `
+      container.innerHTML = `<div class="order-rows">` + items.map(item => {
+        const safeId = escapeHtml(item.id);
+        const unitPrice = formatInr(item.price_inr) || "Price pending";
+        const lineSub = formatInr(item.subtotal_inr) || "—";
+        const revalNote = item.needs_revalidation ? " · Revalidate for new address" : "";
+        return `
         <div class="order-row">
           <div class="row-main">
-            <div class="row-name">${item.name}</div>
-            <div class="row-unit">${item.unit} · ₹${item.price_inr}</div>
+            <div class="row-name">${escapeHtml(item.name)}</div>
+            <div class="row-unit">${escapeHtml(item.unit)} · ${unitPrice}${revalNote}</div>
           </div>
           <div class="row-right">
             <div class="stepper">
-              <button class="step-btn" aria-label="Decrease" onclick="sendUiCommand({ action: 'change_qty', item_id: '${item.id}', delta: -1 })">−</button>
-              <span class="step-val">${item.qty}</span>
-              <button class="step-btn" aria-label="Increase" onclick="sendUiCommand({ action: 'change_qty', item_id: '${item.id}', delta: 1 })">+</button>
+              <button class="step-btn" aria-label="Decrease" onclick="sendUiCommand({ action: 'change_qty', item_id: '${safeId}', delta: -1 })">−</button>
+              <span class="step-val">${escapeHtml(item.qty)}</span>
+              <button class="step-btn" aria-label="Increase" onclick="sendUiCommand({ action: 'change_qty', item_id: '${safeId}', delta: 1 })">+</button>
             </div>
-            <div class="row-price">₹${item.subtotal_inr}</div>
-            <button class="remove-x" aria-label="Remove item" onclick="sendUiCommand({ action: 'remove', item_id: '${item.id}' })">
+            <div class="row-price">${lineSub}</div>
+            <button class="remove-x" aria-label="Remove item" onclick="sendUiCommand({ action: 'remove', item_id: '${safeId}' })">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
           </div>
         </div>
-      `).join("") + `</div>`;
-
-      document.getElementById("totalAmount").textContent = snapshot.total_inr || 0;
-      document.getElementById("deliveryInfo").innerHTML = `
-        <strong>${snapshot.payment_mode || "Cash on Delivery"}</strong> · Estimated delivery ${snapshot.eta_mins || 12} mins<br />
-        ${snapshot.address || (userProfile ? userProfile.address : "")}
       `;
+      }).join("") + `</div>`;
+
+      // Render itemized fees clearly; never coerce unknown (null) fees to ₹0.
+      const feeRows = [];
+      if (cartState === "synced" || cartState === "draft") {
+        const subText = formatInr(snapshot.subtotal_inr);
+        if (subText) feeRows.push(["Item Subtotal", subText]);
+
+        if (cartState === "draft") {
+          feeRows.push(["Handling & Delivery Fees", "Calculated on Instamart sync"]);
+        } else {
+          const handlingText = formatInr(snapshot.handling_fee_inr);
+          feeRows.push(["Handling Fee", handlingText || "Not reported"]);
+
+          if (snapshot.delivery_fee_inr === 0) {
+            feeRows.push(["Delivery Fee", "FREE"]);
+          } else {
+            const delText = formatInr(snapshot.delivery_fee_inr);
+            feeRows.push(["Delivery Fee", delText || "Not reported"]);
+          }
+
+          if (snapshot.extra_charges_inr && typeof snapshot.extra_charges_inr === "object") {
+            for (const [k, v] of Object.entries(snapshot.extra_charges_inr)) {
+              const formatted = formatInr(v);
+              if (formatted) feeRows.push([k, formatted]);
+            }
+          }
+
+          const discText = formatInr(snapshot.discount_inr);
+          if (discText) feeRows.push(["Discount", `-${discText}`]);
+        }
+      }
+
+      if (feeRows.length) {
+        feeBox.style.display = "flex";
+        feeBox.innerHTML = feeRows
+          .map(([label, val]) => `<div class="fee-row"><span>${escapeHtml(label)}</span><span>${escapeHtml(val)}</span></div>`)
+          .join("");
+      } else {
+        feeBox.style.display = "none";
+        feeBox.innerHTML = "";
+      }
+
+      document.getElementById("totalLabel").textContent =
+        snapshot.total_label || (cartState === "synced" ? "Actual Payable Total" : cartState === "draft" ? "Estimated Item Subtotal" : "Total");
+      document.getElementById("totalAmount").textContent = formatInr(snapshot.total_inr) || "Pending";
+
+      const etaText = snapshot.eta_mins ? `Estimated delivery ${escapeHtml(snapshot.eta_mins)}` : "Live ETA after sync";
+      document.getElementById("deliveryInfo").innerHTML = `
+        <strong>${escapeHtml(snapshot.payment_mode || "Cash on Delivery")}</strong> · ${etaText}<br />
+        ${escapeHtml(snapshot.address || (userProfile ? userProfile.address : ""))}
+      `;
+
+      confirmBtn.disabled = !checkoutEnabled;
+      confirmBtn.textContent = checkoutEnabled
+        ? "Confirm Demo Order"
+        : "Live Checkout Disabled (Preview Only)";
     }
+
+    (function startTalkWaveAnimation() {
+      const canvas = document.getElementById("talkWaveCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const SIZE = 224;
+      const CENTER = SIZE / 2;
+      const BASE_RADIUS = 85;
+      const POINTS = 80;
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let phaseA = 0;
+      let phaseB = 0;
+      let phaseC = 0;
+      let smoothedMic = 0;
+      let smoothedAgent = 0;
+      let greenBlend = 1;
+      let lastTime = performance.now();
+
+      function syncCanvasScale() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const target = Math.round(SIZE * dpr);
+        if (canvas.width !== target || canvas.height !== target) {
+          canvas.width = target;
+          canvas.height = target;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawWaveRing(baseR, amp, pA, pB, pC, fillStyle, strokeStyle, lineWidth) {
+        ctx.beginPath();
+        for (let i = 0; i <= POINTS; i++) {
+          const theta = (i / POINTS) * Math.PI * 2;
+          const wave =
+            Math.sin(3 * theta + pA) * 0.52 +
+            Math.cos(5 * theta - pB) * 0.30 +
+            Math.sin(2 * theta + pC) * 0.18;
+          const r = baseR + amp * wave;
+          const x = CENTER + Math.cos(theta) * r;
+          const y = CENTER + Math.sin(theta) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        if (fillStyle) {
+          ctx.fillStyle = fillStyle;
+          ctx.fill();
+        }
+        if (strokeStyle) {
+          ctx.lineWidth = lineWidth;
+          ctx.strokeStyle = strokeStyle;
+          ctx.stroke();
+        }
+      }
+
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        syncCanvasScale();
+
+        const rawMic = isConnected && !isPaused && pttActive ? currentMicLevel : 0;
+        const rawAgent = isConnected && !isPaused && !pttActive
+          ? Math.max(currentAgentLevel, agentMode === "speaking" ? 0.34 : 0)
+          : 0;
+
+        smoothedMic += (rawMic - smoothedMic) * (rawMic > smoothedMic ? 0.28 : 0.12);
+        smoothedAgent += (rawAgent - smoothedAgent) * (rawAgent > smoothedAgent ? 0.28 : 0.12);
+
+        const aiActive = isConnected && !pttActive && (smoothedAgent > 0.08 || agentMode === "speaking");
+        const userActive = isConnected && pttActive && smoothedMic > 0.09;
+        const activeEnergy = aiActive ? smoothedAgent : (userActive ? smoothedMic : 0);
+
+        // Pre-call, ready, or user speaking -> emerald green waves; AI speaking -> crisp red waves
+        const targetGreen = !isConnected || pttActive || !aiActive ? 1 : 0;
+        greenBlend += (targetGreen - greenBlend) * 0.18;
+
+        const rCol = Math.round(208 + (32 - 208) * greenBlend);
+        const gCol = Math.round(56 + (134 - 56) * greenBlend);
+        const bCol = Math.round(40 + (78 - 40) * greenBlend);
+
+        const speedBoost = reducedMotion ? 0 : 1 + activeEnergy * 2.1;
+        if (!reducedMotion) {
+          phaseA += dt * 1.15 * speedBoost;
+          phaseB += dt * 1.65 * speedBoost;
+          phaseC += dt * 0.75 * speedBoost;
+        }
+
+        const primaryAmp = reducedMotion
+          ? 1.5
+          : 2.2 + Math.min(1, activeEnergy) * 11.5;
+        const outerAmp = reducedMotion
+          ? 1.0
+          : 1.6 + Math.min(1, activeEnergy) * 14.0;
+
+        const outerAlpha = 0.10 + Math.min(0.18, activeEnergy * 0.18);
+        const innerAlpha = 0.18 + Math.min(0.24, activeEnergy * 0.24);
+        const strokeAlpha = 0.32 + Math.min(0.45, activeEnergy * 0.45);
+
+        ctx.clearRect(0, 0, SIZE, SIZE);
+        drawWaveRing(
+          BASE_RADIUS + 6 + activeEnergy * 4,
+          outerAmp,
+          -phaseA * 0.85,
+          phaseB * 0.75,
+          -phaseC,
+          `rgba(${rCol}, ${gCol}, ${bCol}, ${outerAlpha.toFixed(3)})`,
+          null,
+          0
+        );
+        drawWaveRing(
+          BASE_RADIUS + activeEnergy * 2.5,
+          primaryAmp,
+          phaseA,
+          phaseB,
+          phaseC,
+          `rgba(${rCol}, ${gCol}, ${bCol}, ${innerAlpha.toFixed(3)})`,
+          `rgba(${rCol}, ${gCol}, ${bCol}, ${strokeAlpha.toFixed(3)})`,
+          1.5
+        );
+
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
 
     (async function init() {
       try {
         const res = await fetch("/api/status");
         const data = await res.json();
         userProfile = data.user_profile;
+        const badge = document.getElementById("cartModeBadge");
+        if (data.commerce_provider === "instamart") {
+          badge.textContent = "Instamart (Draft)";
+          badge.className = "mode-pill draft";
+          const confirmBtn = document.getElementById("confirmBtn");
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = "Live Checkout Disabled (Preview Only)";
+        }
         const dot = document.getElementById("statusDot");
         if (data.keys.live_voice_ready) dot.classList.add("live");
         document.getElementById("statusText").textContent = data.keys.message;
