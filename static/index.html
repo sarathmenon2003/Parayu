@@ -148,17 +148,101 @@
       letter-spacing: -0.02em;
     }
 
+    /* iPhone 16 Pro Hardware Frame (adapted from iphone-16-pro.tsx) */
+    .iphone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      margin: 0 auto;
+      padding: 11px;
+      border-radius: 52px;
+      background: #303333;
+      box-shadow:
+        0 24px 60px rgba(23, 21, 19, 0.16),
+        0 4px 12px rgba(23, 21, 19, 0.1),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    /* Side hardware buttons */
+    .iphone-frame::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: 118px;
+      width: 3px;
+      height: 30px;
+      border-radius: 2px 0 0 2px;
+      background: #303333;
+      box-shadow: 0 46px 0 #303333, 0 92px 0 #303333;
+    }
+
+    .iphone-frame::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 158px;
+      width: 3px;
+      height: 64px;
+      border-radius: 0 2px 2px 0;
+      background: #303333;
+    }
+
+    .iphone-bezel {
+      background: #000000;
+      border-radius: 42px;
+      padding: 8px;
+    }
+
     .voice-stage {
+      position: relative;
       background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 24px 26px 26px;
+      border-radius: 34px;
+      padding: 14px 20px 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 18px;
-      box-shadow: 0 2px 12px rgba(23, 21, 19, 0.04);
+      gap: 15px;
+      overflow: hidden;
+    }
+
+    .dynamic-island-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .dynamic-island {
+      width: 112px;
+      height: 28px;
+      border-radius: 999px;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 9px;
+      margin: 0 auto;
+    }
+
+    .island-lens {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #080d4c;
+      box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .iphone-home-bar {
+      width: 120px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(23, 21, 19, 0.22);
+      margin-top: 4px;
     }
 
     /* Simulated Phone Call Header */
@@ -896,8 +980,16 @@
         <h2 class="hero-heading">Speak naturally in your language.</h2>
       </div>
 
-      <div class="voice-stage">
-        <div class="phone-header">
+      <div class="iphone-frame">
+        <div class="iphone-bezel">
+          <div class="voice-stage">
+            <div class="dynamic-island-row" aria-hidden="true">
+              <span id="phoneClock">9:41</span>
+              <div class="dynamic-island"><span class="island-lens"></span></div>
+              <span>5G</span>
+            </div>
+
+            <div class="phone-header">
           <div class="caller-id">
             <div id="callerAvatar" class="caller-avatar">P</div>
             <div>
@@ -988,6 +1080,10 @@
         <div class="captions">
           <p id="userCaption" class="caption-user" style="display:none;"></p>
           <p id="agentCaption" class="caption-agent">Tap Call Parayu to start your voice call. Parayu will greet you first and ask which language you prefer.</p>
+        </div>
+
+        <div class="iphone-home-bar" aria-hidden="true"></div>
+          </div>
         </div>
       </div>
 
@@ -1933,6 +2029,17 @@
       }
 
       requestAnimationFrame(frame);
+    })();
+
+    (function startPhoneClock() {
+      const el = document.getElementById("phoneClock");
+      if (!el) return;
+      const update = () => {
+        const d = new Date();
+        el.textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: false });
+      };
+      update();
+      setInterval(update, 30000);
     })();
 
     (async function init() {
