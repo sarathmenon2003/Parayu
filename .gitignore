@@ -1,6 +1,8 @@
 .env
 .venv/
-.tokens/
 __pycache__/
 *.pyc
 mock_orders.json
+.agents/
+skills-lock.json
+.swiggy_mcp_tokens.json

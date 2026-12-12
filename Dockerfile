@@ -14,7 +14,9 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY agent.py mock_store.py server.py start.py ./
+COPY agent.py config.py mock_store.py server.py start.py ./
+COPY agents ./agents
+COPY data ./data
 COPY integrations ./integrations
 COPY services ./services
 COPY static ./static
