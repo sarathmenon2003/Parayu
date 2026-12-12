@@ -199,11 +199,10 @@
 
     .voice-stage {
       position: relative;
-      background:
-        radial-gradient(circle at 50% 22%, rgba(36, 108, 72, 0.42) 0%, rgba(16, 35, 27, 0.92) 55%, #0D1512 100%);
-      color: #FFFFFF;
+      background: #F2F2F7;
+      color: #1C1C1E;
       border-radius: 36px;
-      padding: 12px 18px 14px;
+      padding: 12px 16px 14px;
       width: 100%;
       height: 100%;
       display: flex;
@@ -213,6 +212,13 @@
       text-align: center;
       gap: 8px;
       overflow: hidden;
+      transition: background 0.25s ease;
+    }
+
+    .voice-stage.in-call-screen {
+      background:
+        radial-gradient(circle at 50% 22%, rgba(36, 108, 72, 0.42) 0%, rgba(16, 35, 27, 0.94) 55%, #0D1512 100%);
+      color: #FFFFFF;
     }
 
     .dynamic-island-row {
@@ -223,6 +229,11 @@
       padding: 0 6px;
       font-size: 13px;
       font-weight: 600;
+      color: #1C1C1E;
+      flex-shrink: 0;
+    }
+
+    .voice-stage.in-call-screen .dynamic-island-row {
       color: rgba(255, 255, 255, 0.92);
     }
 
@@ -257,83 +268,197 @@
       width: 124px;
       height: 4px;
       border-radius: 999px;
+      background: rgba(28, 28, 30, 0.28);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .voice-stage.in-call-screen .iphone-home-bar {
       background: rgba(255, 255, 255, 0.42);
+    }
+
+    /* Screen 1: iOS Contacts Book */
+    .contacts-screen {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      overflow: hidden;
+      padding: 6px 2px 0;
+    }
+
+    .contacts-screen.hidden { display: none; }
+
+    .ios-contacts-title {
+      margin: 4px 4px 10px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #1C1C1E;
+    }
+
+    .ios-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(118, 118, 128, 0.12);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 0 4px 14px;
+      color: #8E8E93;
+      font-size: 14px;
+    }
+
+    .ios-section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #8E8E93;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 8px 6px;
+    }
+
+    .ios-contact-group {
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .ios-contact-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      text-align: left;
+      font-family: var(--sans);
+      cursor: default;
+      border-bottom: 1px solid #ECECEF;
+    }
+
+    .ios-contact-row:last-child { border-bottom: none; }
+
+    .ios-contact-row.callable {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .ios-contact-row.callable:hover {
+      background: #ECF6F0;
+    }
+
+    .ios-contact-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .ios-mini-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #E5E5EA;
+      color: #636366;
+      font-weight: 700;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ios-mini-avatar.parayu {
+      background: #1D4D35;
+      color: #FFFFFF;
+      font-family: var(--serif);
+      font-size: 18px;
+    }
+
+    .ios-contact-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1C1C1E;
+      line-height: 1.2;
+    }
+
+    .ios-contact-meta {
+      font-size: 12px;
+      color: #8E8E93;
       margin-top: 2px;
     }
 
-    /* Authentic iOS Centered Caller Header */
+    .ios-call-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #30B866;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ios-tab-bar {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid #DCDCE0;
+      padding: 8px 4px 2px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #8E8E93;
+    }
+
+    .ios-tab-bar .active-tab { color: #007AFF; }
+
+    /* Screen 2: Minimal Real Phone Call Screen */
+    .call-screen {
+      width: 100%;
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 4px 8px;
+    }
+
+    .call-screen.visible { display: flex; }
+
+    /* Authentic iOS Centered Caller Header (minimal: just Parayu + timer) */
     .phone-header {
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      padding-top: 6px;
       text-align: center;
     }
 
-    .caller-id {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .caller-avatar {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #FFFFFF;
-      font-family: var(--serif);
-      font-size: 26px;
-      font-weight: 500;
-      display: grid;
-      place-items: center;
-      backdrop-filter: blur(8px);
-    }
-
-    .caller-avatar.ringing {
-      background: #30B866;
-      border-color: rgba(255, 255, 255, 0.5);
-      animation: phoneRing 1.1s ease-in-out infinite;
-    }
-
-    @keyframes phoneRing {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(48, 184, 102, 0.45); }
-      50% { transform: scale(1.07); box-shadow: 0 0 0 14px rgba(48, 184, 102, 0); }
-    }
-
     .caller-name {
-      font-weight: 600;
-      font-size: calc(25px * var(--scale));
+      font-weight: 500;
+      font-size: 34px;
       letter-spacing: -0.02em;
       color: #FFFFFF;
       line-height: 1.15;
     }
 
-    .caller-sub {
-      font-size: calc(13px * var(--scale));
-      color: rgba(255, 255, 255, 0.68);
-    }
-
     .call-timer {
       font-family: var(--sans);
-      font-size: calc(15px * var(--scale));
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
-      color: rgba(255, 255, 255, 0.78);
+      color: rgba(255, 255, 255, 0.72);
       letter-spacing: 0.02em;
     }
 
-    .call-timer.live {
-      color: #7CE8A6;
-    }
-
-    .call-timer.ringing {
-      color: #FFB499;
-    }
+    .call-timer.live { color: #7CE8A6; }
+    .call-timer.ringing { color: rgba(255, 255, 255, 0.82); }
 
     /* Classic iOS Incoming Call Answer / Decline Circles */
     .incoming-actions {
@@ -341,7 +466,7 @@
       align-items: center;
       justify-content: space-around;
       width: 100%;
-      padding: 6px 12px;
+      padding: 0 18px 18px;
     }
 
     .incoming-actions.visible {
@@ -352,15 +477,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
-      font-size: 13px;
+      gap: 8px;
+      font-size: 14px;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(255, 255, 255, 0.9);
     }
 
     .answer-btn, .decline-btn {
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       border: none;
       color: #fff;
@@ -384,23 +509,15 @@
 
     .decline-btn:hover { filter: brightness(1.08); transform: scale(1.04); }
 
-    .sim-ring-link {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      font-family: var(--sans);
-      font-size: calc(13px * var(--scale));
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.88);
-      cursor: pointer;
-      padding: 8px 16px;
-      backdrop-filter: blur(8px);
+    .live-call-body {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
-    .sim-ring-link:hover {
-      background: rgba(255, 255, 255, 0.18);
-      color: #FFFFFF;
-    }
+    .live-call-body.visible { display: flex; }
 
     .mic-toggle-link {
       display: none;
@@ -1010,7 +1127,7 @@
 
       <div class="iphone-frame">
         <div class="iphone-bezel">
-          <div class="voice-stage">
+          <div id="voiceStage" class="voice-stage">
             <div class="dynamic-island-row" aria-hidden="true">
               <span id="phoneClock">9:41</span>
               <div class="dynamic-island"><span class="island-lens"></span></div>
@@ -1020,108 +1137,173 @@
               </div>
             </div>
 
-            <div class="phone-header">
-              <div id="callTimer" class="call-timer">Ready</div>
-              <div class="caller-id">
-                <div id="callerAvatar" class="caller-avatar">P</div>
-                <div id="callerName" class="caller-name">Parayu Grocery</div>
-                <div id="callerSub" class="caller-sub">+91 1800-PARAYU · Voice Line</div>
+            <!-- Screen 1: iPhone Contacts Book -->
+            <div id="contactsScreen" class="contacts-screen">
+              <div class="ios-contacts-title">Contacts</div>
+              <div class="ios-search-bar" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>Search</span>
+              </div>
+
+              <div class="ios-section-label">Favorites</div>
+              <div class="ios-contact-group">
+                <button class="ios-contact-row callable" onclick="openParayuCall()">
+                  <div class="ios-contact-left">
+                    <div class="ios-mini-avatar parayu">P</div>
+                    <div>
+                      <div class="ios-contact-name">Parayu</div>
+                      <div class="ios-contact-meta">Grocery Helper · Tap to call</div>
+                    </div>
+                  </div>
+                  <div class="ios-call-chip" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                  </div>
+                </button>
+              </div>
+
+              <div class="ios-section-label">Family &amp; Contacts</div>
+              <div class="ios-contact-group">
+                <div class="ios-contact-row">
+                  <div class="ios-contact-left">
+                    <div class="ios-mini-avatar">A</div>
+                    <div>
+                      <div class="ios-contact-name">Anjali (Daughter)</div>
+                      <div class="ios-contact-meta">Mobile</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="ios-contact-row">
+                  <div class="ios-contact-left">
+                    <div class="ios-mini-avatar">D</div>
+                    <div>
+                      <div class="ios-contact-name">Dr. Nair Clinic</div>
+                      <div class="ios-contact-meta">Work</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="ios-contact-row">
+                  <div class="ios-contact-left">
+                    <div class="ios-mini-avatar">R</div>
+                    <div>
+                      <div class="ios-contact-name">Ramesh (Son)</div>
+                      <div class="ios-contact-meta">Mobile</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ios-tab-bar" aria-hidden="true">
+                <span>Favorites</span>
+                <span>Recents</span>
+                <span class="active-tab">Contacts</span>
               </div>
             </div>
 
-        <div class="talk-stage">
-          <canvas id="talkWaveCanvas" class="talk-wave-canvas" width="224" height="224" aria-hidden="true"></canvas>
-          <button id="talkBtn" class="talk-btn" onclick="handleTalkButton()">
-            <svg id="talkIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-            </svg>
-            <span id="talkLabel">Call Parayu</span>
-          </button>
-        </div>
+            <!-- Screen 2: Minimal Real Phone Call Screen -->
+            <div id="callScreen" class="call-screen">
+              <div class="phone-header">
+                <div id="callTimer" class="call-timer ringing">calling…</div>
+                <div id="callerName" class="caller-name">Parayu</div>
+              </div>
 
-        <div id="incomingActions" class="incoming-actions">
-          <div class="ios-action-col">
-            <button class="decline-btn" aria-label="Decline call" onclick="declineIncomingCall()">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-            <span>Decline</span>
-          </div>
-          <div class="ios-action-col">
-            <button class="answer-btn" aria-label="Answer call" onclick="answerIncomingCall()">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-              </svg>
-            </button>
-            <span>Accept</span>
-          </div>
-        </div>
+              <!-- Pre-answer: ONLY Parayu + Decline / Accept -->
+              <div id="incomingActions" class="incoming-actions">
+                <div class="ios-action-col">
+                  <button class="decline-btn" aria-label="Decline call" onclick="declineIncomingCall()">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                  <span>Decline</span>
+                </div>
+                <div class="ios-action-col">
+                  <button class="answer-btn" aria-label="Accept call" onclick="answerIncomingCall()">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                  </button>
+                  <span>Accept</span>
+                </div>
+              </div>
 
-        <button id="simRingBtn" class="sim-ring-link" onclick="simulateIncomingCall()">
-          Simulate incoming call
-        </button>
+              <!-- Active Call Body -->
+              <div id="liveCallBody" class="live-call-body">
+                <div class="talk-stage">
+                  <canvas id="talkWaveCanvas" class="talk-wave-canvas" width="224" height="224" aria-hidden="true"></canvas>
+                  <button id="talkBtn" class="talk-btn" onclick="handleTalkButton()">
+                    <svg id="talkIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                      <path d="M5 10a7 7 0 0 0 14 0"></path>
+                      <line x1="12" y1="19" x2="12" y2="22"></line>
+                    </svg>
+                    <span id="talkLabel">Tap to Speak</span>
+                  </button>
+                </div>
 
-        <div class="state-row">
-          <span id="stateDot" class="state-dot"></span>
-          <span id="stateText">Ready to Call</span>
-        </div>
+                <div class="state-row">
+                  <span id="stateDot" class="state-dot"></span>
+                  <span id="stateText">Connecting…</span>
+                </div>
 
-        <div id="pttHint" class="ptt-shortcut-hint">
-          Tap circle or press <strong>Space</strong> to speak · Tap again when done
-        </div>
+                <div id="pttHint" class="ptt-shortcut-hint">
+                  Tap circle or press <strong>Space</strong> to speak
+                </div>
 
-        <div id="callControls" class="call-controls">
-          <div class="ios-dock-item">
-            <button id="pauseBtn" class="pause-btn" aria-label="Hold call" onclick="togglePause()">
-              <svg id="pauseIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-              </svg>
-            </button>
-            <span id="pauseLabel">Hold</span>
-          </div>
-          <div class="ios-dock-item">
-            <button id="speakerBtn" class="pause-btn" aria-label="Toggle speaker" onclick="toggleSpeaker()">
-              <svg id="speakerIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-              </svg>
-            </button>
-            <span id="speakerLabel">Speaker</span>
-          </div>
-          <div class="ios-dock-item">
-            <button id="endBtn" class="end-btn" aria-label="End call" onclick="disconnectRoom()">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path>
-                <line x1="23" y1="1" x2="1" y2="23"></line>
-              </svg>
-            </button>
-            <span>End</span>
-          </div>
-        </div>
+                <div id="keyNotice" class="key-notice"></div>
 
-        <button id="micToggleLink" class="mic-toggle-link" onclick="toggleMicPanel()">Audio &amp; Mic Settings</button>
+                <div class="captions">
+                  <p id="userCaption" class="caption-user" style="display:none;"></p>
+                  <p id="agentCaption" class="caption-agent">Connecting to Parayu…</p>
+                </div>
 
-        <div id="micPanel" class="mic-panel">
-          <div class="mic-row">
-            <label for="micSelect">Mic:</label>
-            <select id="micSelect" class="mic-select" onchange="switchMic(this.value)"></select>
-          </div>
-          <div class="mic-meter"><div id="micMeterFill" class="mic-meter-fill"></div></div>
-          <span id="micHint">Checking microphone input…</span>
-        </div>
+                <div id="callControls" class="call-controls">
+                  <div class="ios-dock-item">
+                    <button id="pauseBtn" class="pause-btn" aria-label="Hold call" onclick="togglePause()">
+                      <svg id="pauseIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                      </svg>
+                    </button>
+                    <span id="pauseLabel">Hold</span>
+                  </div>
+                  <div class="ios-dock-item">
+                    <button id="speakerBtn" class="pause-btn" aria-label="Toggle speaker" onclick="toggleSpeaker()">
+                      <svg id="speakerIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                      </svg>
+                    </button>
+                    <span id="speakerLabel">Speaker</span>
+                  </div>
+                  <div class="ios-dock-item">
+                    <button id="endBtn" class="end-btn" aria-label="End call" onclick="disconnectRoom()">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path>
+                        <line x1="23" y1="1" x2="1" y2="23"></line>
+                      </svg>
+                    </button>
+                    <span>End</span>
+                  </div>
+                </div>
 
-        <div id="keyNotice" class="key-notice"></div>
+                <button id="micToggleLink" class="mic-toggle-link" onclick="toggleMicPanel()">Audio &amp; Mic</button>
+              </div>
+            </div>
 
-        <div class="captions">
-          <p id="userCaption" class="caption-user" style="display:none;"></p>
-          <p id="agentCaption" class="caption-agent">Tap Call Parayu to start your voice call. Parayu will greet you first and ask which language you prefer.</p>
-        </div>
+            <div id="micPanel" class="mic-panel">
+              <div class="mic-row">
+                <label for="micSelect">Mic:</label>
+                <select id="micSelect" class="mic-select" onchange="switchMic(this.value)"></select>
+              </div>
+              <div class="mic-meter"><div id="micMeterFill" class="mic-meter-fill"></div></div>
+              <span id="micHint">Checking microphone input…</span>
+            </div>
 
-        <div class="iphone-home-bar" aria-hidden="true"></div>
+            <div class="iphone-home-bar" aria-hidden="true"></div>
           </div>
         </div>
       </div>
@@ -1275,38 +1457,41 @@
         clearInterval(ringInterval);
         ringInterval = null;
       }
-      document.getElementById("callerAvatar").classList.remove("ringing");
       document.getElementById("incomingActions").classList.remove("visible");
     }
 
-    function simulateIncomingCall() {
+    function showContactsScreen() {
+      stopRingtone();
+      document.getElementById("voiceStage").classList.remove("in-call-screen");
+      document.getElementById("contactsScreen").classList.remove("hidden");
+      document.getElementById("callScreen").classList.remove("visible");
+      document.getElementById("liveCallBody").classList.remove("visible");
+      document.getElementById("incomingActions").classList.remove("visible");
+    }
+
+    function openParayuCall() {
       if (isConnected) return;
       isRinging = true;
-      document.getElementById("callerAvatar").classList.add("ringing");
-      document.getElementById("callerSub").textContent = "Incoming daily grocery check-in…";
-      const timerEl = document.getElementById("callTimer");
-      timerEl.textContent = "Ringing…";
-      timerEl.className = "call-timer ringing";
+      document.getElementById("voiceStage").classList.add("in-call-screen");
+      document.getElementById("contactsScreen").classList.add("hidden");
+      document.getElementById("callScreen").classList.add("visible");
+      document.getElementById("liveCallBody").classList.remove("visible");
       document.getElementById("incomingActions").classList.add("visible");
-      document.getElementById("simRingBtn").style.display = "none";
-      setAgentState("Incoming Call — Parayu Grocery", "listening");
-      document.getElementById("agentCaption").textContent = "Parayu Grocery is calling. Tap Answer to pick up.";
+      const timerEl = document.getElementById("callTimer");
+      timerEl.textContent = "incoming call…";
+      timerEl.className = "call-timer ringing";
       startIncomingRingtone();
     }
 
     async function answerIncomingCall() {
       stopRingtone();
-      document.getElementById("callerSub").textContent = "+91 1800-PARAYU · Voice Line";
+      document.getElementById("liveCallBody").classList.add("visible");
       await connectRoom(false);
     }
 
     function declineIncomingCall() {
-      stopRingtone();
-      document.getElementById("callerSub").textContent = "+91 1800-PARAYU · Voice Line";
-      document.getElementById("simRingBtn").style.display = "inline-block";
+      showContactsScreen();
       stopCallTimer("Ready");
-      setAgentState("Call Declined");
-      document.getElementById("agentCaption").textContent = "Call declined. Tap Call Parayu anytime when you need groceries.";
     }
 
     function toggleSpeaker() {
@@ -1432,21 +1617,19 @@
       const notice = document.getElementById("keyNotice");
       notice.style.display = "none";
       stopRingtone();
-      document.getElementById("simRingBtn").style.display = "none";
 
       if (typeof LivekitClient === "undefined") {
         notice.textContent = "LiveKit client library failed to load. Please check your internet connection and refresh.";
         notice.style.display = "block";
-        document.getElementById("simRingBtn").style.display = "inline-block";
         return;
       }
 
       if (withDialTone) playDialTone();
       const timerEl = document.getElementById("callTimer");
-      timerEl.textContent = "Dialing…";
+      timerEl.textContent = "connecting…";
       timerEl.className = "call-timer ringing";
-      setAgentState("Dialing Parayu…", "thinking");
-      document.getElementById("talkLabel").textContent = "Dialing…";
+      setAgentState("Connecting…", "thinking");
+      document.getElementById("talkLabel").textContent = "Connecting…";
 
       try {
         const res = await fetch("/api/token", { method: "POST" });
@@ -1457,7 +1640,7 @@
           notice.style.display = "block";
           stopCallTimer("Keys not set");
           setAgentState("Keys not set");
-          document.getElementById("simRingBtn").style.display = "inline-block";
+          document.getElementById("callControls").classList.add("visible");
           updateTalkButtonUi();
           return;
         }
@@ -1738,24 +1921,22 @@
       isSpeakerMuted = false;
       pttActive = false;
       pttBusy = false;
-      stopRingtone();
       stopCallTimer("Ready");
       stopMicMeter();
       stopRemoteAudioMeter();
-      document.getElementById("callerSub").textContent = "+91 1800-PARAYU · Voice Line";
       document.getElementById("micPanel").classList.remove("visible");
       document.getElementById("micToggleLink").classList.remove("visible");
       document.getElementById("audioContainer").innerHTML = "";
       document.getElementById("callControls").classList.remove("visible");
       document.getElementById("pttHint").classList.remove("visible");
-      document.getElementById("simRingBtn").style.display = "inline-block";
       const spBtn = document.getElementById("speakerBtn");
       spBtn.classList.remove("paused");
       document.getElementById("speakerIcon").innerHTML = SPEAKER_ON_SVG;
       document.getElementById("speakerLabel").textContent = "Speaker";
       updatePauseButton();
-      setAgentState("Ready to Call");
+      setAgentState("Ready");
       updateTalkButtonUi();
+      showContactsScreen();
     }
 
     function handleUiEvent(ev) {
