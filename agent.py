@@ -1168,8 +1168,15 @@ async def entrypoint(ctx: JobContext) -> None:
         tts=sarvam.TTS(model="bulbul:v3", target_language_code="en-IN"),
         vad=None,
         turn_handling={
-            "turn_detection": "manual",
-            "interruption": {"enabled": False},
+            "turn_detection": "stt",
+            "endpointing": {"min_delay": 0.07},
+            "interruption": {
+                "enabled": True,
+                "mode": "vad",
+                "min_duration": 0.15,
+                "min_words": 0,
+                "resume_false_interruption": False,
+            },
         },
     )
     ptt_lock = asyncio.Lock()
@@ -1247,7 +1254,6 @@ async def entrypoint(ctx: JobContext) -> None:
         room=ctx.room,
         agent=agent,
     )
-    session.input.set_audio_enabled(False)
 
     await agent.publish_cart()
 

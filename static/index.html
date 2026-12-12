@@ -511,13 +511,44 @@
 
     .live-call-body {
       width: 100%;
+      flex: 1;
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      padding: 8px 0 6px;
     }
 
     .live-call-body.visible { display: flex; }
+
+    .call-avatar-orb {
+      position: relative;
+      z-index: 1;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+      font-family: var(--serif);
+      font-size: 52px;
+      font-weight: 500;
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(10px);
+      user-select: none;
+    }
+
+    .ios-end-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .ios-end-row .end-btn {
+      width: 68px;
+      height: 68px;
+    }
 
     .mic-toggle-link {
       display: none;
@@ -1229,68 +1260,57 @@
                 </div>
               </div>
 
-              <!-- Active Call Body -->
+              <!-- Active Call Body (Normal hands-free iOS phone call) -->
               <div id="liveCallBody" class="live-call-body">
                 <div class="talk-stage">
                   <canvas id="talkWaveCanvas" class="talk-wave-canvas" width="224" height="224" aria-hidden="true"></canvas>
-                  <button id="talkBtn" class="talk-btn" onclick="handleTalkButton()">
-                    <svg id="talkIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="9" y="2" width="6" height="12" rx="3"></rect>
-                      <path d="M5 10a7 7 0 0 0 14 0"></path>
-                      <line x1="12" y1="19" x2="12" y2="22"></line>
-                    </svg>
-                    <span id="talkLabel">Tap to Speak</span>
-                  </button>
-                </div>
-
-                <div class="state-row">
-                  <span id="stateDot" class="state-dot"></span>
-                  <span id="stateText">Connecting…</span>
-                </div>
-
-                <div id="pttHint" class="ptt-shortcut-hint">
-                  Tap circle or press <strong>Space</strong> to speak
+                  <div class="call-avatar-orb" aria-hidden="true">P</div>
                 </div>
 
                 <div id="keyNotice" class="key-notice"></div>
 
-                <div class="captions">
-                  <p id="userCaption" class="caption-user" style="display:none;"></p>
-                  <p id="agentCaption" class="caption-agent">Connecting to Parayu…</p>
-                </div>
+                <div style="width:100%;">
+                  <div id="callControls" class="call-controls visible">
+                    <div class="ios-dock-item">
+                      <button id="muteBtn" class="pause-btn" aria-label="Mute microphone" onclick="toggleMute()">
+                        <svg id="muteIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                          <path d="M5 10a7 7 0 0 0 14 0"></path>
+                          <line x1="12" y1="19" x2="12" y2="22"></line>
+                        </svg>
+                      </button>
+                      <span id="muteLabel">Mute</span>
+                    </div>
+                    <div class="ios-dock-item">
+                      <button id="pauseBtn" class="pause-btn" aria-label="Hold call" onclick="togglePause()">
+                        <svg id="pauseIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                          <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                        </svg>
+                      </button>
+                      <span id="pauseLabel">Hold</span>
+                    </div>
+                    <div class="ios-dock-item">
+                      <button id="speakerBtn" class="pause-btn" aria-label="Toggle speaker" onclick="toggleSpeaker()">
+                        <svg id="speakerIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                      </button>
+                      <span id="speakerLabel">Speaker</span>
+                    </div>
+                  </div>
 
-                <div id="callControls" class="call-controls">
-                  <div class="ios-dock-item">
-                    <button id="pauseBtn" class="pause-btn" aria-label="Hold call" onclick="togglePause()">
-                      <svg id="pauseIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-                        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-                      </svg>
-                    </button>
-                    <span id="pauseLabel">Hold</span>
-                  </div>
-                  <div class="ios-dock-item">
-                    <button id="speakerBtn" class="pause-btn" aria-label="Toggle speaker" onclick="toggleSpeaker()">
-                      <svg id="speakerIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                      </svg>
-                    </button>
-                    <span id="speakerLabel">Speaker</span>
-                  </div>
-                  <div class="ios-dock-item">
+                  <div class="ios-end-row">
                     <button id="endBtn" class="end-btn" aria-label="End call" onclick="disconnectRoom()">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path>
                         <line x1="23" y1="1" x2="1" y2="23"></line>
                       </svg>
                     </button>
-                    <span>End</span>
                   </div>
                 </div>
-
-                <button id="micToggleLink" class="mic-toggle-link" onclick="toggleMicPanel()">Audio &amp; Mic</button>
               </div>
             </div>
 
@@ -1522,47 +1542,34 @@
       btn.classList.add("active");
     }
 
+    const MIC_OFF_SVG = `<line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path><line x1="12" y1="19" x2="12" y2="23"></line>`;
+    let isMuted = false;
+
+    async function toggleMute() {
+      if (!room || !isConnected || isPaused) return;
+      isMuted = !isMuted;
+      try {
+        await room.localParticipant.setMicrophoneEnabled(!isMuted);
+      } catch (_) {}
+      const btn = document.getElementById("muteBtn");
+      const icon = document.getElementById("muteIcon");
+      const label = document.getElementById("muteLabel");
+      if (isMuted) {
+        btn.classList.add("paused");
+        icon.innerHTML = MIC_OFF_SVG;
+        label.textContent = "Muted";
+      } else {
+        btn.classList.remove("paused");
+        icon.innerHTML = MIC_SVG;
+        label.textContent = "Mute";
+      }
+    }
+
     function setAgentState(label, dotClass = "") {
-      document.getElementById("stateText").textContent = label;
-      const dot = document.getElementById("stateDot");
-      dot.className = "state-dot" + (dotClass ? " " + dotClass : "");
       agentMode = dotClass || "idle";
     }
 
-    function updateTalkButtonUi() {
-      const btn = document.getElementById("talkBtn");
-      const icon = document.getElementById("talkIcon");
-      const label = document.getElementById("talkLabel");
-      btn.classList.remove("connected", "listening", "speaking", "thinking", "paused");
-
-      if (!isConnected) {
-        icon.innerHTML = PHONE_SVG;
-        label.textContent = isRinging ? "Answer" : "Call Parayu";
-        return;
-      }
-
-      btn.classList.add("connected");
-      if (isPaused) {
-        btn.classList.add("paused");
-        icon.innerHTML = RESUME_SVG;
-        label.textContent = "Resume Call";
-      } else if (pttActive) {
-        btn.classList.add("listening");
-        icon.innerHTML = SEND_SVG;
-        label.textContent = "Tap When Done";
-      } else if (agentMode === "speaking") {
-        btn.classList.add("speaking");
-        icon.innerHTML = MIC_SVG;
-        label.textContent = "Tap to Interrupt";
-      } else if (agentMode === "thinking") {
-        btn.classList.add("thinking");
-        icon.innerHTML = MIC_SVG;
-        label.textContent = "Thinking…";
-      } else {
-        icon.innerHTML = MIC_SVG;
-        label.textContent = "Tap to Speak";
-      }
-    }
+    function updateTalkButtonUi() {}
 
     async function handleTalkButton() {
       if (pttBusy) return;
@@ -1602,13 +1609,7 @@
       }
     }
 
-    document.addEventListener("keydown", (e) => {
-      if (e.code !== "Space" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      const tag = document.activeElement ? document.activeElement.tagName : "";
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      e.preventDefault();
-      handleTalkButton();
-    });
+    // Normal full-duplex phone call: mic stays live unless Muted or On Hold.
 
     async function connectRoom(withDialTone = true) {
       const notice = document.getElementById("keyNotice");
@@ -1623,10 +1624,9 @@
 
       if (withDialTone) playDialTone();
       const timerEl = document.getElementById("callTimer");
-      timerEl.textContent = "connecting…";
+      timerEl.textContent = "calling…";
       timerEl.className = "call-timer ringing";
       setAgentState("Connecting…", "thinking");
-      document.getElementById("talkLabel").textContent = "Connecting…";
 
       try {
         const res = await fetch("/api/token", { method: "POST" });
@@ -1636,9 +1636,6 @@
           notice.textContent = data.message || "LiveKit / Sarvam API keys not set.";
           notice.style.display = "block";
           stopCallTimer("Keys not set");
-          setAgentState("Keys not set");
-          document.getElementById("callControls").classList.add("visible");
-          updateTalkButtonUi();
           return;
         }
 
@@ -1690,20 +1687,14 @@
 
         isConnected = true;
         isPaused = false;
+        isMuted = false;
         isSpeakerMuted = false;
-        pttActive = false;
+        pttActive = true;
         await initMicTools();
-        // Keep mic muted after publishing so Tap-to-Talk unmutes instantaneously without background noise
-        await room.localParticipant.setMicrophoneEnabled(false);
 
         startCallTimer();
-        document.getElementById("callControls").classList.add("visible");
-        document.getElementById("pttHint").classList.add("visible");
-        document.getElementById("micToggleLink").classList.add("visible");
         updatePauseButton();
-        setAgentState("On Call — Tap or Space to Speak", "idle");
-        updateTalkButtonUi();
-        document.getElementById("agentCaption").textContent = "Call connected. Listening for Parayu's greeting…";
+        setAgentState("Listening", "listening");
       } catch (err) {
         notice.textContent = "Could not connect to LiveKit: " + (err.message || err);
         notice.style.display = "block";
@@ -1714,26 +1705,23 @@
     async function togglePause() {
       if (!room || !isConnected) return;
       isPaused = !isPaused;
-      if (isPaused) {
-        pttActive = false;
-        try { await room.localParticipant.setMicrophoneEnabled(false); } catch (_) {}
-        await sendUiCommand({ action: "ptt_cancel" });
-      }
+      try {
+        await room.localParticipant.setMicrophoneEnabled(!isPaused && !isMuted);
+      } catch (_) {}
       document.querySelectorAll("#audioContainer audio").forEach(el => {
         el.muted = isPaused || isSpeakerMuted;
       });
       updatePauseButton();
       const timerEl = document.getElementById("callTimer");
       if (isPaused) {
-        timerEl.textContent = "On Hold";
+        timerEl.textContent = "on hold";
         timerEl.className = "call-timer";
-        setAgentState("On Hold — Order Saved", "paused");
+        setAgentState("Paused", "paused");
       } else {
         timerEl.textContent = formatCallTimer(callSeconds);
         timerEl.className = "call-timer live";
-        setAgentState("On Call — Tap or Space to Speak", "idle");
+        setAgentState("Listening", "listening");
       }
-      updateTalkButtonUi();
     }
 
     function updatePauseButton() {
@@ -1915,6 +1903,7 @@
     function resetCallUi() {
       isConnected = false;
       isPaused = false;
+      isMuted = false;
       isSpeakerMuted = false;
       pttActive = false;
       pttBusy = false;
@@ -1922,44 +1911,27 @@
       stopMicMeter();
       stopRemoteAudioMeter();
       document.getElementById("micPanel").classList.remove("visible");
-      document.getElementById("micToggleLink").classList.remove("visible");
       document.getElementById("audioContainer").innerHTML = "";
-      document.getElementById("callControls").classList.remove("visible");
-      document.getElementById("pttHint").classList.remove("visible");
       const spBtn = document.getElementById("speakerBtn");
       spBtn.classList.remove("paused");
       document.getElementById("speakerIcon").innerHTML = SPEAKER_ON_SVG;
       document.getElementById("speakerLabel").textContent = "Speaker";
+      const mBtn = document.getElementById("muteBtn");
+      mBtn.classList.remove("paused");
+      document.getElementById("muteIcon").innerHTML = MIC_SVG;
+      document.getElementById("muteLabel").textContent = "Mute";
       updatePauseButton();
       setAgentState("Ready");
-      updateTalkButtonUi();
       showContactsScreen();
     }
 
     function handleUiEvent(ev) {
-      if (ev.type === "ptt_state") {
-        pttActive = Boolean(ev.active);
-        updateTalkButtonUi();
-      } else if (ev.type === "state") {
+      if (ev.type === "state") {
         if (isPaused) return;
         const s = (ev.state || "").toLowerCase();
-        if (pttActive && !s.includes("speak")) {
-          setAgentState("Listening — Tap or Space When Done", "listening");
-          updateTalkButtonUi();
-          return;
-        }
-        if (s.includes("speak")) setAgentState("Speaking — Tap or Space to Interrupt", "speaking");
-        else if (s.includes("think")) setAgentState("Thinking…", "thinking");
-        else setAgentState("Ready — Tap or Space to Speak", "idle");
-        updateTalkButtonUi();
-      } else if (ev.type === "user_transcript" && ev.text) {
-        const el = document.getElementById("userCaption");
-        el.style.display = "block";
-        el.textContent = "You: " + ev.text;
-      } else if (ev.type === "agent_transcript" && ev.text) {
-        document.getElementById("agentCaption").textContent = ev.text;
-      } else if (ev.type === "notice" && ev.message) {
-        document.getElementById("agentCaption").textContent = ev.message;
+        if (s.includes("speak")) setAgentState("Speaking", "speaking");
+        else if (s.includes("think")) setAgentState("Thinking", "thinking");
+        else setAgentState("Listening", "listening");
       }
     }
 
@@ -2182,8 +2154,8 @@
         lastTime = now;
         syncCanvasScale();
 
-        const rawMic = isConnected && !isPaused && pttActive ? currentMicLevel : 0;
-        const rawAgent = isConnected && !isPaused && !pttActive
+        const rawMic = isConnected && !isPaused && !isMuted ? currentMicLevel : 0;
+        const rawAgent = isConnected && !isPaused
           ? Math.max(currentAgentLevel, agentMode === "speaking" ? 0.34 : 0)
           : 0;
 
