@@ -1469,18 +1469,15 @@
       document.getElementById("incomingActions").classList.remove("visible");
     }
 
-    function openParayuCall() {
+    async function openParayuCall() {
       if (isConnected) return;
-      isRinging = true;
+      stopRingtone();
       document.getElementById("voiceStage").classList.add("in-call-screen");
       document.getElementById("contactsScreen").classList.add("hidden");
       document.getElementById("callScreen").classList.add("visible");
-      document.getElementById("liveCallBody").classList.remove("visible");
-      document.getElementById("incomingActions").classList.add("visible");
-      const timerEl = document.getElementById("callTimer");
-      timerEl.textContent = "incoming call…";
-      timerEl.className = "call-timer ringing";
-      startIncomingRingtone();
+      document.getElementById("incomingActions").classList.remove("visible");
+      document.getElementById("liveCallBody").classList.add("visible");
+      await connectRoom(true);
     }
 
     async function answerIncomingCall() {
