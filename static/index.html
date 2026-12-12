@@ -151,14 +151,178 @@
     .voice-stage {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 36px 28px 28px;
+      border-radius: 24px;
+      padding: 24px 26px 26px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 20px;
+      gap: 18px;
+      box-shadow: 0 2px 12px rgba(23, 21, 19, 0.04);
     }
+
+    /* Simulated Phone Call Header */
+    .phone-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .caller-id {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .caller-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--green-tint);
+      border: 1px solid #C6DEC9;
+      color: var(--green);
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .caller-avatar.ringing {
+      background: var(--green);
+      color: #fff;
+      animation: phoneRing 1.1s ease-in-out infinite;
+    }
+
+    @keyframes phoneRing {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(29, 77, 53, 0.35); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(29, 77, 53, 0); }
+    }
+
+    .caller-name {
+      font-weight: 700;
+      font-size: calc(17px * var(--scale));
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .caller-sub {
+      font-size: calc(13px * var(--scale));
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .call-timer {
+      font-family: var(--sans);
+      font-size: calc(15px * var(--scale));
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .call-timer.live {
+      color: var(--green);
+      background: var(--green-tint);
+      border-color: #C6DEC9;
+    }
+
+    .call-timer.ringing {
+      color: var(--terra);
+      background: var(--terra-tint);
+      border-color: #E7C2B4;
+    }
+
+    .incoming-actions {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      padding: 4px 0;
+    }
+
+    .incoming-actions.visible {
+      display: flex;
+    }
+
+    .answer-btn, .decline-btn {
+      flex: 1;
+      max-width: 190px;
+      min-height: 54px;
+      border-radius: 999px;
+      border: none;
+      font-family: var(--sans);
+      font-size: calc(16px * var(--scale));
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .answer-btn {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(29, 77, 53, 0.25);
+    }
+
+    .answer-btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+    .decline-btn {
+      background: var(--terra-tint);
+      color: var(--terra);
+      border: 1px solid rgba(181, 71, 36, 0.35);
+    }
+
+    .decline-btn:hover { background: rgba(181, 71, 36, 0.15); }
+
+    .sim-ring-link {
+      background: none;
+      border: none;
+      font-family: var(--sans);
+      font-size: calc(14px * var(--scale));
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: underline;
+      text-decoration-color: var(--line);
+      text-underline-offset: 4px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .sim-ring-link:hover {
+      color: var(--green);
+      text-decoration-color: var(--green);
+    }
+
+    .mic-toggle-link {
+      display: none;
+      background: none;
+      border: none;
+      font-family: var(--sans);
+      font-size: calc(13px * var(--scale));
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .mic-toggle-link.visible { display: inline-block; }
+    .mic-toggle-link:hover { color: var(--ink); }
 
     .talk-stage {
       position: relative;
@@ -733,21 +897,50 @@
       </div>
 
       <div class="voice-stage">
+        <div class="phone-header">
+          <div class="caller-id">
+            <div id="callerAvatar" class="caller-avatar">P</div>
+            <div>
+              <div id="callerName" class="caller-name">Parayu Grocery</div>
+              <div id="callerSub" class="caller-sub">+91 1800-PARAYU · Voice Line</div>
+            </div>
+          </div>
+          <div id="callTimer" class="call-timer">Ready</div>
+        </div>
+
         <div class="talk-stage">
           <canvas id="talkWaveCanvas" class="talk-wave-canvas" width="224" height="224" aria-hidden="true"></canvas>
           <button id="talkBtn" class="talk-btn" onclick="handleTalkButton()">
             <svg id="talkIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="2" width="6" height="12" rx="3"></rect>
-              <path d="M5 10a7 7 0 0 0 14 0"></path>
-              <line x1="12" y1="19" x2="12" y2="22"></line>
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
             </svg>
-            <span id="talkLabel">Start Call</span>
+            <span id="talkLabel">Call Parayu</span>
           </button>
         </div>
 
+        <div id="incomingActions" class="incoming-actions">
+          <button class="answer-btn" onclick="answerIncomingCall()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            <span>Answer</span>
+          </button>
+          <button class="decline-btn" onclick="declineIncomingCall()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span>Decline</span>
+          </button>
+        </div>
+
+        <button id="simRingBtn" class="sim-ring-link" onclick="simulateIncomingCall()">
+          Simulate incoming grocery check-in call
+        </button>
+
         <div class="state-row">
           <span id="stateDot" class="state-dot"></span>
-          <span id="stateText">Ready</span>
+          <span id="stateText">Ready to Call</span>
         </div>
 
         <div id="pttHint" class="ptt-shortcut-hint">
@@ -760,16 +953,26 @@
               <rect x="6" y="4" width="4" height="16" rx="1"></rect>
               <rect x="14" y="4" width="4" height="16" rx="1"></rect>
             </svg>
-            <span id="pauseLabel">Pause Call</span>
+            <span id="pauseLabel">Hold</span>
+          </button>
+          <button id="speakerBtn" class="pause-btn" onclick="toggleSpeaker()">
+            <svg id="speakerIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span id="speakerLabel">Speaker On</span>
           </button>
           <button id="endBtn" class="end-btn" onclick="disconnectRoom()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path>
+              <line x1="23" y1="1" x2="1" y2="23"></line>
             </svg>
             <span>End Call</span>
           </button>
         </div>
+
+        <button id="micToggleLink" class="mic-toggle-link" onclick="toggleMicPanel()">Audio &amp; Mic Settings</button>
 
         <div id="micPanel" class="mic-panel">
           <div class="mic-row">
@@ -784,7 +987,7 @@
 
         <div class="captions">
           <p id="userCaption" class="caption-user" style="display:none;"></p>
-          <p id="agentCaption" class="caption-agent">Tap Start Talking to connect. Parayu will greet you first and ask which language you prefer.</p>
+          <p id="agentCaption" class="caption-agent">Tap Call Parayu to start your voice call. Parayu will greet you first and ask which language you prefer.</p>
         </div>
       </div>
 
@@ -827,15 +1030,20 @@
   <div id="audioContainer" style="display:none;"></div>
 
   <script>
+    const PHONE_SVG = `<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>`;
     const MIC_SVG = `<rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><line x1="12" y1="19" x2="12" y2="22"></line>`;
     const SEND_SVG = `<polyline points="20 6 9 17 4 12"></polyline>`;
     const END_SVG = `<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>`;
     const PAUSE_SVG = `<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>`;
     const RESUME_SVG = `<polygon points="6 4 20 12 6 20 6 4"></polygon>`;
+    const SPEAKER_ON_SVG = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`;
+    const SPEAKER_OFF_SVG = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
 
     let room = null;
     let isConnected = false;
     let isPaused = false;
+    let isSpeakerMuted = false;
+    let isRinging = false;
     let pttActive = false;
     let pttBusy = false;
     let userProfile = null;
@@ -844,8 +1052,150 @@
     let currentAgentLevel = 0;
     let remoteAudioCtx = null;
     let remoteRafId = null;
+    let callTimerInterval = null;
+    let callSeconds = 0;
+    let ringAudioCtx = null;
+    let ringInterval = null;
     const decoder = new TextDecoder();
     const encoder = new TextEncoder();
+
+    function formatCallTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startCallTimer() {
+      stopCallTimer();
+      callSeconds = 0;
+      const el = document.getElementById("callTimer");
+      el.textContent = "00:00";
+      el.className = "call-timer live";
+      callTimerInterval = setInterval(() => {
+        if (!isPaused) {
+          callSeconds += 1;
+          el.textContent = formatCallTimer(callSeconds);
+        }
+      }, 1000);
+    }
+
+    function stopCallTimer(label = "Ready") {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+      const el = document.getElementById("callTimer");
+      el.textContent = label;
+      el.className = "call-timer";
+    }
+
+    function playToneBurst(freqA, freqB, durationMs, gainVal = 0.05) {
+      try {
+        if (!ringAudioCtx || ringAudioCtx.state === "closed") {
+          ringAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (ringAudioCtx.state === "suspended") ringAudioCtx.resume();
+        const now = ringAudioCtx.currentTime;
+        const osc1 = ringAudioCtx.createOscillator();
+        const osc2 = ringAudioCtx.createOscillator();
+        const gain = ringAudioCtx.createGain();
+        osc1.type = "sine";
+        osc2.type = "sine";
+        osc1.frequency.setValueAtTime(freqA, now);
+        osc2.frequency.setValueAtTime(freqB, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationMs / 1000);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ringAudioCtx.destination);
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + durationMs / 1000 + 0.02);
+        osc2.stop(now + durationMs / 1000 + 0.02);
+      } catch (_) {}
+    }
+
+    function playDialTone() {
+      playToneBurst(440, 480, 420, 0.04);
+    }
+
+    function startIncomingRingtone() {
+      stopRingtone();
+      const ringPattern = () => {
+        playToneBurst(523.25, 659.25, 380, 0.05);
+        setTimeout(() => {
+          if (isRinging) playToneBurst(523.25, 659.25, 380, 0.05);
+        }, 460);
+      };
+      ringPattern();
+      ringInterval = setInterval(() => {
+        if (isRinging) ringPattern();
+      }, 2400);
+    }
+
+    function stopRingtone() {
+      isRinging = false;
+      if (ringInterval) {
+        clearInterval(ringInterval);
+        ringInterval = null;
+      }
+      document.getElementById("callerAvatar").classList.remove("ringing");
+      document.getElementById("incomingActions").classList.remove("visible");
+    }
+
+    function simulateIncomingCall() {
+      if (isConnected) return;
+      isRinging = true;
+      document.getElementById("callerAvatar").classList.add("ringing");
+      document.getElementById("callerSub").textContent = "Incoming daily grocery check-in…";
+      const timerEl = document.getElementById("callTimer");
+      timerEl.textContent = "Ringing…";
+      timerEl.className = "call-timer ringing";
+      document.getElementById("incomingActions").classList.add("visible");
+      document.getElementById("simRingBtn").style.display = "none";
+      setAgentState("Incoming Call — Parayu Grocery", "listening");
+      document.getElementById("agentCaption").textContent = "Parayu Grocery is calling. Tap Answer to pick up.";
+      startIncomingRingtone();
+    }
+
+    async function answerIncomingCall() {
+      stopRingtone();
+      document.getElementById("callerSub").textContent = "+91 1800-PARAYU · Voice Line";
+      await connectRoom(false);
+    }
+
+    function declineIncomingCall() {
+      stopRingtone();
+      document.getElementById("callerSub").textContent = "+91 1800-PARAYU · Voice Line";
+      document.getElementById("simRingBtn").style.display = "inline-block";
+      stopCallTimer("Ready");
+      setAgentState("Call Declined");
+      document.getElementById("agentCaption").textContent = "Call declined. Tap Call Parayu anytime when you need groceries.";
+    }
+
+    function toggleSpeaker() {
+      isSpeakerMuted = !isSpeakerMuted;
+      document.querySelectorAll("#audioContainer audio").forEach(el => {
+        el.muted = isPaused || isSpeakerMuted;
+      });
+      const btn = document.getElementById("speakerBtn");
+      const icon = document.getElementById("speakerIcon");
+      const label = document.getElementById("speakerLabel");
+      if (isSpeakerMuted) {
+        btn.classList.add("paused");
+        icon.innerHTML = SPEAKER_OFF_SVG;
+        label.textContent = "Speaker Off";
+      } else {
+        btn.classList.remove("paused");
+        icon.innerHTML = SPEAKER_ON_SVG;
+        label.textContent = "Speaker On";
+      }
+    }
+
+    function toggleMicPanel() {
+      document.getElementById("micPanel").classList.toggle("visible");
+    }
 
     function setTextSize(mode, btn) {
       document.body.classList.remove("text-lg", "text-xl");
@@ -869,8 +1219,8 @@
       btn.classList.remove("connected", "listening", "speaking", "thinking", "paused");
 
       if (!isConnected) {
-        icon.innerHTML = MIC_SVG;
-        label.textContent = "Start Call";
+        icon.innerHTML = PHONE_SVG;
+        label.textContent = isRinging ? "Answer" : "Call Parayu";
         return;
       }
 
@@ -899,8 +1249,12 @@
 
     async function handleTalkButton() {
       if (pttBusy) return;
+      if (isRinging) {
+        await answerIncomingCall();
+        return;
+      }
       if (!isConnected || !room) {
-        await connectRoom();
+        await connectRoom(true);
         return;
       }
       if (isPaused) {
@@ -939,18 +1293,25 @@
       handleTalkButton();
     });
 
-    async function connectRoom() {
+    async function connectRoom(withDialTone = true) {
       const notice = document.getElementById("keyNotice");
       notice.style.display = "none";
+      stopRingtone();
+      document.getElementById("simRingBtn").style.display = "none";
 
       if (typeof LivekitClient === "undefined") {
         notice.textContent = "LiveKit client library failed to load. Please check your internet connection and refresh.";
         notice.style.display = "block";
+        document.getElementById("simRingBtn").style.display = "inline-block";
         return;
       }
 
-      setAgentState("Connecting…", "thinking");
-      document.getElementById("talkLabel").textContent = "Connecting…";
+      if (withDialTone) playDialTone();
+      const timerEl = document.getElementById("callTimer");
+      timerEl.textContent = "Dialing…";
+      timerEl.className = "call-timer ringing";
+      setAgentState("Dialing Parayu…", "thinking");
+      document.getElementById("talkLabel").textContent = "Dialing…";
 
       try {
         const res = await fetch("/api/token", { method: "POST" });
@@ -959,8 +1320,10 @@
         if (!data.configured) {
           notice.textContent = data.message || "LiveKit / Sarvam API keys not set.";
           notice.style.display = "block";
+          stopCallTimer("Keys not set");
           setAgentState("Keys not set");
-          document.getElementById("talkLabel").textContent = "Start Talking";
+          document.getElementById("simRingBtn").style.display = "inline-block";
+          updateTalkButtonUi();
           return;
         }
 
@@ -979,7 +1342,7 @@
           if (track.kind === Track.Kind.Audio) {
             const el = track.attach();
             el.autoplay = true;
-            el.muted = isPaused;
+            el.muted = isPaused || isSpeakerMuted;
             document.getElementById("audioContainer").appendChild(el);
             startRemoteAudioMeter(track);
           }
@@ -1012,17 +1375,20 @@
 
         isConnected = true;
         isPaused = false;
+        isSpeakerMuted = false;
         pttActive = false;
         await initMicTools();
         // Keep mic muted after publishing so Tap-to-Talk unmutes instantaneously without background noise
         await room.localParticipant.setMicrophoneEnabled(false);
 
+        startCallTimer();
         document.getElementById("callControls").classList.add("visible");
         document.getElementById("pttHint").classList.add("visible");
+        document.getElementById("micToggleLink").classList.add("visible");
         updatePauseButton();
-        setAgentState("Connected — Tap or Space to Speak", "idle");
+        setAgentState("On Call — Tap or Space to Speak", "idle");
         updateTalkButtonUi();
-        document.getElementById("agentCaption").textContent = "Connected to Parayu. Waiting for greeting…";
+        document.getElementById("agentCaption").textContent = "Call connected. Listening for Parayu's greeting…";
       } catch (err) {
         notice.textContent = "Could not connect to LiveKit: " + (err.message || err);
         notice.style.display = "block";
@@ -1039,13 +1405,18 @@
         await sendUiCommand({ action: "ptt_cancel" });
       }
       document.querySelectorAll("#audioContainer audio").forEach(el => {
-        el.muted = isPaused;
+        el.muted = isPaused || isSpeakerMuted;
       });
       updatePauseButton();
+      const timerEl = document.getElementById("callTimer");
       if (isPaused) {
-        setAgentState("Paused — Order Saved", "paused");
+        timerEl.textContent = "On Hold";
+        timerEl.className = "call-timer";
+        setAgentState("On Hold — Order Saved", "paused");
       } else {
-        setAgentState("Ready — Tap or Space to Speak", "idle");
+        timerEl.textContent = formatCallTimer(callSeconds);
+        timerEl.className = "call-timer live";
+        setAgentState("On Call — Tap or Space to Speak", "idle");
       }
       updateTalkButtonUi();
     }
@@ -1057,11 +1428,11 @@
       if (isPaused) {
         btn.classList.add("paused");
         icon.innerHTML = RESUME_SVG;
-        label.textContent = "Resume Call";
+        label.textContent = "Resume";
       } else {
         btn.classList.remove("paused");
         icon.innerHTML = PAUSE_SVG;
-        label.textContent = "Pause Call";
+        label.textContent = "Hold";
       }
     }
 
@@ -1210,7 +1581,6 @@
     }
 
     async function initMicTools() {
-      document.getElementById("micPanel").classList.add("visible");
       await populateMicList();
       startMicMeterFromRoom();
     }
@@ -1230,16 +1600,26 @@
     function resetCallUi() {
       isConnected = false;
       isPaused = false;
+      isSpeakerMuted = false;
       pttActive = false;
       pttBusy = false;
+      stopRingtone();
+      stopCallTimer("Ready");
       stopMicMeter();
       stopRemoteAudioMeter();
+      document.getElementById("callerSub").textContent = "+91 1800-PARAYU · Voice Line";
       document.getElementById("micPanel").classList.remove("visible");
+      document.getElementById("micToggleLink").classList.remove("visible");
       document.getElementById("audioContainer").innerHTML = "";
       document.getElementById("callControls").classList.remove("visible");
       document.getElementById("pttHint").classList.remove("visible");
+      document.getElementById("simRingBtn").style.display = "inline-block";
+      const spBtn = document.getElementById("speakerBtn");
+      spBtn.classList.remove("paused");
+      document.getElementById("speakerIcon").innerHTML = SPEAKER_ON_SVG;
+      document.getElementById("speakerLabel").textContent = "Speaker On";
       updatePauseButton();
-      setAgentState("Ready");
+      setAgentState("Ready to Call");
       updateTalkButtonUi();
     }
 
