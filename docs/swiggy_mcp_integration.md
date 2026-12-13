@@ -6,8 +6,8 @@
 - **Entrypoints**: [start.py](../start.py) launches [server.py](../server.py) (`aiohttp` web UI on port `3000` + LiveKit WebRTC token minter `/api/token`) and `agent.py start` when LiveKit and Sarvam keys are set.
 - **Voice Pipeline** ([agent.py](../agent.py)): `GroceryOrderingAgent` runs inside LiveKit `AgentSession` (`livekit-agents==1.9.0`, Python `3.13.5`) with Sarvam AI:
   - **STT**: `sarvam.STT(model="saaras:v4", language="unknown", mode="transcribe", high_vad_sensitivity=False)`
-  - **LLM**: `sarvam.LLM(model="sarvam-105b-conversations")`
-  - **TTS**: `sarvam.TTS(model="bulbul:v4-flash", speaker="ritu_hi_customer_warm", target_language_code=...)` switched per reply to the script the LLM answers in (`agents/voice.py`).
+  - **LLM**: `sarvam.LLM(model="gemma4")` (set with `PARAYU_LLM_MODEL`; `sarvam-105b-conversations` is the Sarvam-trained fallback)
+  - **TTS**: `sarvam.TTS(model="bulbul:v4-flash", speaker="simran_hi_conversation", pace=1.05, target_language_code=...)` switched per reply to the script the LLM answers in (`agents/voice.py`).
 - **State & UI Synchronization** ([agent.py](../agent.py) + [static/index.html](../static/index.html)):
   - Cart state lives in `GroceryOrderingAgent._cart` and is pushed to the browser UI over LiveKit data-channel topic `cart_update` (`items`, `total_inr`, `address`, `payment_mode`, `eta_mins`, `language`, `confirmed_order`).
   - Transcripts and agent states (`listening`, `thinking`, `speaking`) publish over `ui_event`; UI stepper/remove/clear/confirm actions arrive on `ui_command`.

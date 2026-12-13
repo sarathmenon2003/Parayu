@@ -463,10 +463,16 @@ class SessionTuningTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreaterEqual(opts.interruption["min_duration"], 0.3)
         self.assertGreaterEqual(opts.endpointing["min_delay"], 0.3)
 
-    def test_latest_sarvam_models_and_ritu_voice_by_default(self) -> None:
-        session = voice.build_agent_session()
+    def test_default_models_and_simran_voice(self) -> None:
+        overrides = ("PARAYU_LLM_MODEL", "PARAYU_TTS_MODEL", "PARAYU_TTS_SPEAKER", "PARAYU_TTS_PACE")
+        with patch.dict(os.environ):
+            for name in overrides:
+                os.environ.pop(name, None)
+            session = voice.build_agent_session()
+        self.assertEqual(session.llm.model, "gemma4")
         self.assertEqual(session.tts._opts.model, "bulbul:v4-flash")
-        self.assertEqual(session.tts._opts.speaker, "ritu_hi_customer_warm")
+        self.assertEqual(session.tts._opts.speaker, "simran_hi_conversation")
+        self.assertEqual(session.tts._opts.pace, 1.05)
         with patch.dict(os.environ, {"PARAYU_TTS_MODEL": "bulbul:v3", "PARAYU_TTS_SPEAKER": "ritu"}):
             self.assertEqual(voice.build_agent_session().tts._opts.speaker, "ritu")
 

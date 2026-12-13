@@ -68,12 +68,13 @@ def voice_tuning() -> dict[str, Any]:
     before deciding they finished, and barge-in that ignores short noises.
     """
     return {
-        # Sarvam models (latest as of Dec 2026) and the voice. bulbul:v4-flash voices are
+        # Sarvam models and voice, chosen on test calls (Dec 2026). If tool use or Malayalam
+        # replies suffer on gemma4, sarvam-105b-conversations / sarvam-105b are the fallbacks. bulbul:v4-flash voices are
         # personas named <name>_<lang>_<style>; the spoken language still follows each reply.
         "stt_model": _env_str("PARAYU_STT_MODEL", "saaras:v4"),
-        "llm_model": _env_str("PARAYU_LLM_MODEL", "sarvam-105b-conversations"),
+        "llm_model": _env_str("PARAYU_LLM_MODEL", "gemma4"),
         "tts_model": _env_str("PARAYU_TTS_MODEL", "bulbul:v4-flash"),
-        "tts_speaker": _env_str("PARAYU_TTS_SPEAKER", "ritu_hi_customer_warm"),
+        "tts_speaker": _env_str("PARAYU_TTS_SPEAKER", "simran_hi_conversation"),
         # Seconds of silence after the STT's end-of-speech before the agent replies.
         "endpoint_min_delay": _env_float("PARAYU_ENDPOINT_MIN_DELAY", 0.45),
         "endpoint_max_delay": _env_float("PARAYU_ENDPOINT_MAX_DELAY", 3.0),
@@ -86,7 +87,7 @@ def voice_tuning() -> dict[str, Any]:
         "false_interruption_timeout": _env_float("PARAYU_FALSE_INTERRUPTION_TIMEOUT", 1.0),
         # ML barge-in detector on LiveKit Cloud; falls back to VAD barge-in on error.
         "adaptive_interruption": _env_bool("PARAYU_ADAPTIVE_INTERRUPTION", True),
-        "tts_pace": _env_float("PARAYU_TTS_PACE", 0.95),
+        "tts_pace": _env_float("PARAYU_TTS_PACE", 1.05),
         "llm_temperature": _env_float("PARAYU_LLM_TEMPERATURE", 0.4),
         "stt_mode": os.environ.get("PARAYU_STT_MODE", "transcribe").strip() or "transcribe",
         # Clean the caller's audio before VAD and STT hear it: "bvc" removes background voices and

@@ -2,7 +2,7 @@
 
 **Parayu** (*"Speak"* in Malayalam) lets elderly parents order groceries simply by calling a saved contact on their phone and speaking naturally in **Malayalam, Hindi, English, Tamil, Telugu, or Kannada** — no cluttered quick-commerce apps, tiny fonts, or accidental online checkouts.
 
-Built with **LiveKit Agents (WebRTC + Data Channels)**, **Sarvam AI (`saaras:v4` + `sarvam-105b-conversations` + `bulbul:v4-flash`, voice Ritu)**, and **Swiggy Instamart MCP** with automatic zero-downtime fallback to a local 38-item Indian supermarket catalog.
+Built with **LiveKit Agents (WebRTC + Data Channels)**, **Sarvam AI (`saaras:v4` + `gemma4` + `bulbul:v4-flash`, voice Simran)**, and **Swiggy Instamart MCP** with automatic zero-downtime fallback to a local 38-item Indian supermarket catalog.
 
 ---
 
