@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import json
 import sys
 import tempfile
@@ -37,6 +39,8 @@ from services.commerce import (
     normalize_products_payload,
 )
 
+
+os.environ["PARAYU_MEMORY_FILE"] = os.path.join(tempfile.mkdtemp(prefix="parayu-test-"), "memory.json")
 
 class AllowlistAndSafetyTests(unittest.TestCase):
     def test_tool_classification_blocks_checkout_and_payments(self) -> None:

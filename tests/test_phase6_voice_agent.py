@@ -62,6 +62,8 @@ def _make_product(
     )
 
 
+os.environ["PARAYU_MEMORY_FILE"] = os.path.join(tempfile.mkdtemp(prefix="parayu-test-"), "memory.json")
+
 class SearchRankerAndMultilingualTests(unittest.TestCase):
     def test_malayalam_and_mixed_queries_normalize_accurately(self) -> None:
         self.assertIn("milk", normalize_multilingual_query("Enikku oru litre paal venam"))
@@ -295,8 +297,7 @@ class InstamartAgentToolTests(unittest.IsolatedAsyncioTestCase):
         eggs_ref = search_json["results"]["6 mutta"]["options"][0]["product_ref"]
         self.assertNotIn("SPIN_", json.dumps(search_json))
 
-        await ag.add_to_cart(milk_ref, 1)
-        await ag.add_to_cart(eggs_ref, 1)
+        await ag.add_items([milk_ref, eggs_ref])
         corr = json.loads(await ag.update_cart_item_quantity(milk_ref, 2))
         self.assertEqual(corr["quantity"], 2)
         self.assertEqual(corr["estimated_subtotal_inr"], 215.0)
@@ -317,7 +318,7 @@ class InstamartAgentToolTests(unittest.IsolatedAsyncioTestCase):
             "addr_1",
             [_make_product("p1", "Milma Cow Milk", brand="Milma", size="1 ltr", price=75.0)],
         )
-        await ag.add_to_cart("milk_1", 1)
+        await ag.add_items(["milk_1"])
 
         provider.revalidate_draft_cart = AsyncMock(return_value={"revalidated": ["milk_1"], "unavailable": []})  # type: ignore[method-assign]
         addr_res = json.loads(await ag.select_delivery_address("addr_2"))
@@ -348,7 +349,16 @@ class InstamartAgentToolTests(unittest.IsolatedAsyncioTestCase):
             "addr_1",
             [_make_product("p1", "Milma Cow Milk", brand="Milma", size="1 ltr", price=75.0)],
         )
-        await ag.add_to_cart("milk_1", 1)
+        await ag.add_items(["milk_1"])
+
+        async def _user_says(text: str) -> None:
+            ctx = ag.chat_ctx.copy()
+            ctx.add_message(role="user", content=text)
+            await ag.update_chat_ctx(ctx)
+
+        # The list is read back (get_cart_summary) and the person agrees.
+        ag._record_read_back()
+        await _user_says("yes, put it in the bag")
 
         # Default existing_bag_action="ask" pauses so Parayu asks whether to keep or replace older items.
         ask_res = json.loads(await ag.approve_and_sync_cart(user_confirmed=True))
@@ -366,6 +376,7 @@ class InstamartAgentToolTests(unittest.IsolatedAsyncioTestCase):
             total_payable_inr=87.0,
         )
         provider.sync_draft_to_provider = AsyncMock(return_value=replaced_cart)  # type: ignore[method-assign]
+        await _user_says("replace them")
         replace_res = json.loads(
             await ag.approve_and_sync_cart(user_confirmed=True, existing_bag_action="replace")
         )
@@ -381,7 +392,7 @@ class InstamartAgentToolTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(agent_module._build_ist_time_context(datetime(2026, 12, 9, 14, 0, tzinfo=ist))["time_of_day"], "afternoon")
         self.assertEqual(agent_module._build_ist_time_context(datetime(2026, 12, 9, 19, 30, tzinfo=ist))["time_of_day"], "evening")
         self.assertEqual(agent_module._build_ist_time_context(datetime(2026, 12, 9, 22, 15, tzinfo=ist))["time_of_day"], "night")
-        self.assertIn("NEVER say technical words like \"draft\", \"sync\"", agent_module.INSTAMART_AGENT_INSTRUCTIONS)
+        self.assertIn("product_ref, sync or draft", agent_module.INSTAMART_AGENT_INSTRUCTIONS)
 
     async def test_select_delivery_address_by_spoken_city_and_ambiguity(self) -> None:
         ag, _provider = self._build_agent(write_enabled=False)
@@ -411,37 +422,6 @@ class InstamartAgentToolTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(res_raj["ok"])
         self.assertEqual(res_raj["selected_address"]["address_id"], "a_raj")
 
-    async def test_manual_push_to_talk_session_commands(self) -> None:
-        from unittest.mock import MagicMock
-
-        audio_states: list[bool] = []
-        fake_session = SimpleNamespace(
-            input=SimpleNamespace(set_audio_enabled=lambda val: audio_states.append(bool(val))),
-            interrupt=AsyncMock(),
-            clear_user_turn=MagicMock(),
-            commit_user_turn=AsyncMock(return_value="One litre milk"),
-        )
-
-        # Unrelated actions return False
-        self.assertFalse(await agent_module.handle_ptt_command(fake_session, None, {"action": "change_qty"}))
-
-        # ptt_start interrupts any speech, clears stale turn, and enables audio
-        self.assertTrue(await agent_module.handle_ptt_command(fake_session, None, {"action": "ptt_start"}))
-        fake_session.interrupt.assert_awaited_once_with(force=True)
-        fake_session.clear_user_turn.assert_called_once()
-        self.assertEqual(audio_states[-1], True)
-
-        # ptt_stop disables mic input immediately and commits turn
-        self.assertTrue(await agent_module.handle_ptt_command(fake_session, None, {"action": "ptt_stop"}))
-        self.assertEqual(audio_states[-1], False)
-        fake_session.commit_user_turn.assert_awaited_once()
-
-        # ptt_cancel disables input cleanly without committing a turn
-        fake_session.commit_user_turn.reset_mock()
-        self.assertTrue(await agent_module.handle_ptt_command(fake_session, None, {"action": "ptt_cancel"}))
-        self.assertEqual(audio_states[-1], False)
-        fake_session.commit_user_turn.assert_not_awaited()
-
 
 class MockModeRegressionTests(unittest.IsolatedAsyncioTestCase):
     async def test_mock_agent_full_order_flow_preserved(self) -> None:
@@ -453,13 +433,13 @@ class MockModeRegressionTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(snap["commerce_provider"], "mock")
                 self.assertTrue(snap["checkout_enabled"])
 
-                add_res = json.loads(await ag.add_to_cart("milk_toned_1l", 2))
-                self.assertTrue(add_res["added"])
+                add_res = json.loads(await ag.add_items(["2 x milk_toned_1l"]))
+                self.assertEqual(add_res["results"][0]["status"], "added")
                 await ag.handle_ui_command({"action": "change_qty", "item_id": "milk_toned_1l", "delta": -1})
                 self.assertEqual(ag._cart["milk_toned_1l"]["qty"], 1)
 
-                order_res = json.loads(await ag.confirm_and_place_order("Cash on Delivery"))
-                self.assertTrue(order_res["simulated"])
+                await ag.handle_ui_command({"action": "confirm_order"})
+                self.assertEqual(ag._cart, {})
                 self.assertTrue(orders_file.exists())
 
 

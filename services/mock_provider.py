@@ -15,7 +15,6 @@ from integrations.swiggy.models import (
     NormalizedCartSummary,
     NormalizedProduct,
 )
-from services.search_ranker import filter_and_rank_products, parse_query_intent
 
 
 def _to_normalized_product(item: dict[str, Any]) -> NormalizedProduct:
@@ -61,14 +60,7 @@ class MockGroceryProvider:
         address_id: str | None = None,
     ) -> list[NormalizedProduct]:
         _ = address_id
-        intent = parse_query_intent(query)
-        search_term = intent.search_query or query
-        raw_matches = mock_store._find_matching_items(search_term)
-        if not raw_matches and search_term != query:
-            raw_matches = mock_store._find_matching_items(query)
-        normalized = [_to_normalized_product(item) for item in raw_matches]
-        ranked, *_ = filter_and_rank_products(query, normalized)
-        return ranked
+        return [_to_normalized_product(item) for item in mock_store.search_catalog(query, limit=5)]
 
     async def get_cart(self, *, address_id: str | None = None) -> NormalizedCartSummary:
         _ = address_id

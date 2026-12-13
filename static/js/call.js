@@ -108,7 +108,9 @@ async function connectRoom() {
       audioCaptureDefaults: {
         echoCancellation: true,
         noiseSuppression: true,
-        autoGainControl: true,
+        // Auto-gain turns the mic up whenever the caller pauses, which lifts room chatter
+        // to speech level; the agent cleans the audio with background voice cancellation.
+        autoGainControl: false,
       },
     });
 

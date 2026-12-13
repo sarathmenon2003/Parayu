@@ -1,3 +1,4 @@
 livekit-agents[sarvam]>=1.9.0,<2
 mcp>=2.2,<3
 python-dotenv
+livekit-plugins-noise-cancellation>=0.2,<1

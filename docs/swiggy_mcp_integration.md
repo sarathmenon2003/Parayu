@@ -5,9 +5,9 @@
 ### Current Architecture & Pipeline
 - **Entrypoints**: [start.py](../start.py) launches [server.py](../server.py) (`aiohttp` web UI on port `3000` + LiveKit WebRTC token minter `/api/token`) and `agent.py start` when LiveKit and Sarvam keys are set.
 - **Voice Pipeline** ([agent.py](../agent.py)): `GroceryOrderingAgent` runs inside LiveKit `AgentSession` (`livekit-agents==1.9.0`, Python `3.13.5`) with Sarvam AI:
-  - **STT**: `sarvam.STT(model="saaras:v4", language="unknown", mode="transcribe", high_vad_sensitivity=True)`
+  - **STT**: `sarvam.STT(model="saaras:v4", language="unknown", mode="transcribe", high_vad_sensitivity=False)`
   - **LLM**: `sarvam.LLM(model="sarvam-105b-conversations")`
-  - **TTS**: `sarvam.TTS(model="bulbul:v3", target_language_code=...)` dynamically updated via `set_preferred_language`.
+  - **TTS**: `sarvam.TTS(model="bulbul:v4-flash", speaker="ritu_hi_customer_warm", target_language_code=...)` switched per reply to the script the LLM answers in (`agents/voice.py`).
 - **State & UI Synchronization** ([agent.py](../agent.py) + [static/index.html](../static/index.html)):
   - Cart state lives in `GroceryOrderingAgent._cart` and is pushed to the browser UI over LiveKit data-channel topic `cart_update` (`items`, `total_inr`, `address`, `payment_mode`, `eta_mins`, `language`, `confirmed_order`).
   - Transcripts and agent states (`listening`, `thinking`, `speaking`) publish over `ui_event`; UI stepper/remove/clear/confirm actions arrive on `ui_command`.
@@ -100,13 +100,13 @@ Verified live via HTTP GET against `mcp.swiggy.com`:
 - **Session & Lifecycle** ([agent.py](../agent.py), [services/session_state.py](../services/session_state.py)):
   - `InstamartGroceryAgent` uses `CommerceSessionState` to track preferred language, confirmed delivery address, cached search results, short session-scoped references (`paal_1`, `milk_1`), local draft cart, baseline provider cart fingerprint, and exact-hash `SyncApprovalState`.
   - `SwiggyInstamartMCPClient` owns its `AsyncExitStack` in a dedicated asyncio task and closes cleanly via `ctx.add_shutdown_callback`.
-  - Failures never silently fall back to [mock_store.py](../mock_store.py).
+  - If Instamart is unavailable when a call starts, the call falls back to the local catalog (`INSTAMART_FALLBACK_TO_MOCK=true`, default); failures during a call are reported to the caller, not swapped for mock data.
 - **Multilingual & Deterministic Ranking** ([services/search_ranker.py](../services/search_ranker.py)):
   - Supports multi-item utterances with bounded concurrency (`max_concurrency=3`), Malayalam/Hindi/English keyword & quantity normalization (`oru litre paal`, `aaru mutta`, `500 ml x 2`), brand checks without silent substitution, and fuzzy noise filtering.
 - **Draft vs. Synced Cart & Browser UI** ([server.py](../server.py), [static/index.html](../static/index.html)):
   - Voice & UI edits modify the local draft cart only (`Estimated Item Subtotal`, fees marked `"Calculated on Instamart sync"` rather than `₹0`).
-  - `approve_and_sync_cart(user_confirmed=True)` verifies write opt-in, valid address, exact proposal approval, and live `get_cart` fingerprint parity before updating Swiggy Instamart.
-  - Real checkout and order placement are disabled in both [agent.py](../agent.py) (`confirm_and_place_order` omitted, `confirm_order` UI command rejected) and [static/index.html](../static/index.html) (`confirmBtn.disabled = true`).
+  - `approve_and_sync_cart(user_confirmed=True)` verifies write opt-in, that the exact list (address + items + quantities) was read back and the person replied afterwards, valid address, exact proposal approval, and live `get_cart` fingerprint parity before updating Swiggy Instamart.
+  - Real checkout and order placement are disabled in both [agents/instamart_agent.py](../agents/instamart_agent.py) (no order-placing tool, `confirm_order` UI command rejected) and [static/index.html](../static/index.html) (`confirmBtn.disabled = true`).
 
 ### Running the Voice Agent in Instamart Mode
 

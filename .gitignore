@@ -5,3 +5,4 @@ __pycache__/
 mock_orders.json
 skills-lock.json
 .swiggy_mcp_tokens.json
+.parayu_memory.json

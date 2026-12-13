@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
+
 import unittest
 
 from aiohttp.test_utils import TestClient, TestServer
@@ -11,6 +14,8 @@ from integrations.swiggy.exceptions import TokenExpiredError
 from services.fallback_provider import FallbackCommerceProvider
 from services.mock_provider import MockGroceryProvider
 
+
+os.environ["PARAYU_MEMORY_FILE"] = os.path.join(tempfile.mkdtemp(prefix="parayu-test-"), "memory.json")
 
 class _FailingPrimaryProvider:
     async def get_addresses(self):

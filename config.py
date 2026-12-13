@@ -42,6 +42,61 @@ def is_instamart_write_enabled() -> bool:
     }
 
 
+def _env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name, "").strip()
+    try:
+        return float(raw) if raw else default
+    except ValueError:
+        return default
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.environ.get(name, "").strip().lower()
+    if not raw:
+        return default
+    return raw in {"1", "true", "yes", "on"}
+
+
+def _env_str(name: str, default: str) -> str:
+    return os.environ.get(name, "").strip() or default
+
+
+def voice_tuning() -> dict[str, Any]:
+    """Turn-taking and speech knobs, overridable from ``.env`` while testing on real calls.
+
+    Defaults suit an elderly caller in a home with background noise: a little patience
+    before deciding they finished, and barge-in that ignores short noises.
+    """
+    return {
+        # Sarvam models (latest as of Dec 2026) and the voice. bulbul:v4-flash voices are
+        # personas named <name>_<lang>_<style>; the spoken language still follows each reply.
+        "stt_model": _env_str("PARAYU_STT_MODEL", "saaras:v4"),
+        "llm_model": _env_str("PARAYU_LLM_MODEL", "sarvam-105b-conversations"),
+        "tts_model": _env_str("PARAYU_TTS_MODEL", "bulbul:v4-flash"),
+        "tts_speaker": _env_str("PARAYU_TTS_SPEAKER", "ritu_hi_customer_warm"),
+        # Seconds of silence after the STT's end-of-speech before the agent replies.
+        "endpoint_min_delay": _env_float("PARAYU_ENDPOINT_MIN_DELAY", 0.45),
+        "endpoint_max_delay": _env_float("PARAYU_ENDPOINT_MAX_DELAY", 3.0),
+        # Local Silero VAD: silence that closes a speech segment, and speech probability to open one.
+        "vad_min_silence": _env_float("PARAYU_VAD_MIN_SILENCE", 0.45),
+        "vad_activation_threshold": _env_float("PARAYU_VAD_ACTIVATION", 0.6),
+        # Barge-in: how long the caller must talk over the agent before it stops.
+        "interrupt_min_duration": _env_float("PARAYU_INTERRUPT_MIN_DURATION", 0.4),
+        # After a false interruption (a cough, a TV), resume the sentence after this many seconds.
+        "false_interruption_timeout": _env_float("PARAYU_FALSE_INTERRUPTION_TIMEOUT", 1.0),
+        # ML barge-in detector on LiveKit Cloud; falls back to VAD barge-in on error.
+        "adaptive_interruption": _env_bool("PARAYU_ADAPTIVE_INTERRUPTION", True),
+        "tts_pace": _env_float("PARAYU_TTS_PACE", 0.95),
+        "llm_temperature": _env_float("PARAYU_LLM_TEMPERATURE", 0.4),
+        "stt_mode": os.environ.get("PARAYU_STT_MODE", "transcribe").strip() or "transcribe",
+        # Clean the caller's audio before VAD and STT hear it: "bvc" removes background voices and
+        # noise (a crowded room), "nc" removes noise only, "off" disables it.
+        "noise_cancellation": (os.environ.get("PARAYU_NOISE_CANCELLATION", "bvc").strip().lower() or "bvc"),
+        # Bias Sarvam STT toward grocery brands; turn off if the STT connection is rejected.
+        "stt_keyterms": _env_bool("PARAYU_STT_KEYTERMS", True),
+    }
+
+
 def has_all_voice_keys() -> bool:
     required = ("LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "SARVAM_API_KEY")
     return all(bool(os.environ.get(k, "").strip()) for k in required)
