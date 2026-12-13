@@ -1,0 +1,24 @@
+{
+  "user_id": "user-6323a021de8a",
+  "updated_at": "2026-12-13T07:12:12.671464+00:00",
+  "profile": {
+    "preferred_language_name": "Malayalam",
+    "preferred_language_code": "ml-IN",
+    "default_address_id": "dabdigs1d96s93lmd42g__AIJrFASVWGMgrzSg6QiEwX",
+    "default_address_label": "Other (Paruthikunnu, Thiruvananthapuram, Kerala)"
+  },
+  "item_preferences": {
+    "bread": "Elite 400g",
+    "onion": "500g",
+    "tomato": "500g",
+    "milk": "Amul 250ml",
+    "grapes": "Bangalore Blue Grapes 200g, 10 packets"
+  },
+  "dietary_and_household_notes": [],
+  "dislikes_or_avoid": [],
+  "recent_orders": [
+    "1x Elite Arogya Brown Bread, 2x Amul Moti Toned Milk, 1x Fresh Eggs White eggs, 1x Daily Apple",
+    "1x Elite Sandwich Delight White Bread, 1x Milma Prime Pasteurized Homogenized Toned Milk, 1x Fresh Eggs White eggs, 1x Daily Apple, 1x Milm…"
+  ],
+  "last_session_summary": "User confirmed adding 10 packets of Bangalore Blue Grapes to their grocery list."
+}

@@ -1,0 +1,17 @@
+{
+  "user_id": "shopper-4210f6",
+  "updated_at": "2026-12-13T06:47:14.828573+00:00",
+  "profile": {
+    "preferred_language_name": "Malayalam",
+    "preferred_language_code": "ml-IN",
+    "default_address_id": "d5ahiblla6kf1barc43g__AJiAZwSNKZMItKdoj79Raz",
+    "default_address_label": "Other (Rajagiri Valley, Kochi, Kerala 682030)"
+  },
+  "item_preferences": {
+    "milk": "needed for 2 people"
+  },
+  "dietary_and_household_notes": [],
+  "dislikes_or_avoid": [],
+  "recent_orders": [],
+  "last_session_summary": "User requested milk for 2 people to be delivered to Rajagiri Valley, Kochi, but did not specify quantity or duration."
+}

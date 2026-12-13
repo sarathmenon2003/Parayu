@@ -1,0 +1,28 @@
+{
+  "client_info": {
+    "response_types": [
+      "code"
+    ],
+    "client_name": "Parayu Voice Assistant",
+    "redirect_uris": [
+      "http://localhost:8765/callback"
+    ],
+    "token_endpoint_auth_method": "none",
+    "grant_types": [
+      "authorization_code",
+      "refresh_token"
+    ],
+    "client_id": "swiggy-mcp",
+    "client_id_issued_at": 1796743828,
+    "issuer": "https://mcp.swiggy.com/auth"
+  },
+  "tokens": {
+    "access_token": "eyJLSUQiOiIyIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJzdWIiOiJmYTUzZDU3Ny1mOTI1LTQ0NzMtYmE5YS1mNjIyMDE1MjY1YzgiLCJ1c2VyX2lkIjoiMTE2MTMzMjAxIiwic2Vzc2lvbl9kYXRhIjoiTUkvZkUreU0vcXJBMXQxSG5CdVlST09qVHVXOVZVT244U0tyNEpJWnBDNmI3QzFXZWgxaitKeEkzdVVwcDV1d3hBWllydXJuR2JrN0RLL3p6R2N2bS9ycitaZmRPTUdPS3RGMDhiRWg2VzB5T09lZ0Z4dDlSQVlrKzB1KzBQTytHLzlnSmtyLy82eVlBZWVmREIreSt0cVNaZEJ5dHBtOWFQbjhEc3RxT3JoSTJqUmEzZ0gwN3E1YUs5dTFmNTBTa3I1S3JIVEhtc1NsV3Z2SGZOWlAvaTVWQnFlUEVQd29nQUlZa21LbjAwUzhQZUlYd3h3anRkTGxMYnhKdHVnRHBEVnVzMmNUcWdxNkJ3VzBkU3kxSjR3ZnRWQ3JXVlUyTS9sTSs0bzdRbUpGaFU2RThUajFLNGZ5WTNDVmpQRWVvcDAxclcxRWdadTN0Sk05RWJkM0xyMjFmeVBpVGRDTXRRbkZQT2F1KzREU3Q4STRJWmN6NGRtNWozNm1OdGVqSE51WjRURU9CN0dDTXZ4TDdxM0F0RS93SXVEbjZXd3BFR0RqcEhYVXUwRzB1UGhOT3cydE9yYjdlWTdvY2c9PSIsInNpZCI6InY3YWEwOTFhNDQyLTkxNDYtNDIxMy05ZmIyLTlkZDA5ZmIzNyIsImlhdCI6MTc5Njc0ODM3MSwiZXhwIjoxNzk4MDQ0MzcxLCJ0b2tlbl90eXBlIjoibWNwIiwibWV0YSI6eyJ0ZW5hbnRfaWQiOiJsb2NhbGhvc3QifX0.a2B_w6AlXdZSsDdmmagu8cFbsCpDf2NMR8Ze2YdCaqg",
+    "token_type": "Bearer",
+    "expires_in": 432000,
+    "scope": "mcp:tools mcp:resources mcp:prompts",
+    "refresh_token": "eyJLSUQiOiIyIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJzdWIiOiJmYTUzZDU3Ny1mOTI1LTQ0NzMtYmE5YS1mNjIyMDE1MjY1YzgiLCJ1c2VyX2lkIjoiMTE2MTMzMjAxIiwic2Vzc2lvbl9kYXRhIjoiTUkvZkUreU0vcXJBMXQxSG5CdVlST09qVHVXOVZVT244U0tyNEpJWnBDNmI3QzFXZWgxaitKeEkzdVVwcDV1d3hBWllydXJuR2JrN0RLL3p6R2N2bS9ycitaZmRPTUdPS3RGMDhiRWg2VzB5T09lZ0Z4dDlSQVlrKzB1KzBQTytHLzlnSmtyLy82eVlBZWVmREIreSt0cVNaZEJ5dHBtOWFQbjhEc3RxT3JoSTJqUmEzZ0gwN3E1YUs5dTFmNTBTa3I1S3JIVEhtc1NsV3Z2SGZOWlAvaTVWQnFlUEVQd29nQUlZa21LbjAwUzhQZUlYd3h3anRkTGxMYnhKdHVnRHBEVnVzMmNUcWdxNkJ3VzBkU3kxSjR3ZnRWQ3JXVlUyTS9sTSs0bzdRbUpGaFU2RThUajFLNGZ5WTNDVmpQRWVvcDAxclcxRWdadTN0Sk05RWJkM0xyMjFmeVBpVGRDTXRRbkZQT2F1KzREU3Q4STRJWmN6NGRtNWozNm1OdGVqSE51WjRURU9CN0dDTXZ4TDdxM0F0RS93SXVEbjZXd3BFR0RqcEhYVXUwRzB1UGhOT3cydE9yYjdlWTdvY2c9PSIsInNpZCI6InY3YWEwOTFhNDQyLTkxNDYtNDIxMy05ZmIyLTlkZDA5ZmIzNyIsImlhdCI6MTc5Njc0ODM3MSwiZXhwIjoxNzk4MDQ0MzcxLCJ0b2tlbl90eXBlIjoibWNwIiwibWV0YSI6eyJ0ZW5hbnRfaWQiOiJsb2NhbGhvc3QifX0.a2B_w6AlXdZSsDdmmagu8cFbsCpDf2NMR8Ze2YdCaqg"
+  },
+  "tokens_saved_at": 1796748371,
+  "expires_at": 1797180371
+}
